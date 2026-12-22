@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patro, the Nepali calendar</title>
+<meta name="description" content="A free Nepali calendar. Nepali and English dates, the tithi and the Moon of every day, the festivals and what they mean, and room for your own events.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#571235">
+<link rel="icon" href="assets/bloom/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div id="app" data-view="month">
+  <div id="sky" aria-hidden="true"></div>
+  <canvas id="petals" aria-hidden="true"></canvas>
+  <header id="top"></header>
+  <nav id="tabs" aria-label="Patro"></nav>
+  <main>
+    <section id="hero"></section>
+    <section id="pane"></section>
+  </main>
+</div>
+<p id="say" role="status"></p>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
