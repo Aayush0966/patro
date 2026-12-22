@@ -12,7 +12,7 @@ const app = { n: inside(today().n), open: null };
 let shown = null, ask = 0; const loads = new Map();
 const tall = matchMedia('(max-aspect-ratio: 4/5)'), src = (key) => `${BASE}${key}${tall.matches ? '-tall' : ''}.webp`, load = (u) => { if (!loads.has(u)) { const i = new Image(); i.src = u; loads.set(u, i.decode().then(() => u, () => { loads.delete(u); return u; })); } return loads.get(u); };
 async function paint(key, dir) {
-  const t = THEMES[key], mine = ++ask; if (shown === key) return; const first = shown == null; shown = key;
+  if (shown === key) return; const t = THEMES[key], mine = ++ask, first = !sky.children.length; shown = key;
   for (const k of ['accent', 'petal', 'paper', 'ink', 'deep', 'on', 'sat', 'onAccent']) root.style.setProperty(`--${k}`, t[k]); root.classList.toggle('dark', !!t.dark); root.style.setProperty('--fx', `${t.fx}%`); document.querySelector('meta[name=theme-color]').content = t.deep; air.colours(t.petals); if (!first) air.blow(dir || 1);
   const u = await load(src(key)); if (mine !== ask) return; const old = [...sky.children], pic = el('div', { className: 'pic', style: `background-image:url(${u});background-position:${t.fx}% 50%` }); sky.append(pic);
   if (!first && !calm.matches) { const a = pic.animate([{ opacity: 0, transform: `scale(1.12) translateX(${(dir || 0) * 3}%)` }, { opacity: 1, transform: 'none' }], { duration: 1300, easing: EASE }); for (const o of old) o.animate([{ transform: 'none' }, { transform: `scale(1.05) translateX(${(dir || 0) * -2}%)` }], { duration: 1300, easing: EASE, fill: 'forwards' }); await a.finished.catch(() => {}); } old.forEach((o) => o.remove());
