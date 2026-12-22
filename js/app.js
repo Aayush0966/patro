@@ -53,7 +53,7 @@ function title() {
   const id = `${big}|${look.lang}`; if (said === id) { hero.querySelector('.sub').textContent = sub; hero.querySelector('.today').replaceWith(card); return; } said = id;
   const h = el('h1', {}, big); hero.replaceChildren(h, el('p', { className: 'sub' }, sub), card); fit(h); move(h, [{ transform: 'translateY(.22em)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 900 }); move(hero.children[1], [{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 900, delay: 120 });
 }
-function fit(h = hero.querySelector('h1')) { if (!h) return; h.style.fontSize = ''; const room = hero.clientWidth, wide = h.scrollWidth; if (wide > room) h.style.fontSize = `${Math.max(38, Math.floor(parseFloat(getComputedStyle(h).fontSize) * room / wide) - 1)}px`; }
+function fit(h = hero.querySelector('h1')) { if (!h) return; h.style.fontSize = ''; h.classList.remove('two'); const room = hero.clientWidth, wide = h.scrollWidth; if (wide <= room) return; const size = Math.floor(parseFloat(getComputedStyle(h).fontSize) * room / wide) - 1, two = size < 54; h.classList.toggle('two', two); if (!two) h.style.fontSize = `${size}px`; }
 
 // ---- The card
 const head = (text, left, right) => el('div', { className: 'head' }, left ?? el('span', { className: 'round' }), el('strong', { 'aria-live': 'polite' }, text), right ?? el('span', { className: 'round' })), round = (label, f, d, o) => btn(label, f, { className: 'round', ...o }, icon(d));
