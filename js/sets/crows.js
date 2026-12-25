@@ -9,7 +9,7 @@ export default async function crows(film) {
   const birds=[-1,1].map(s=>put(scene,crow.clone(),s*.32,0,0));
   set.do.run=(_,p)=>birds.forEach((bird,i)=>{
     const side=i?1:-1;
-    bird.position.set(side*(.32+p*.6),3.36*p,-1.6*p);
+    bird.position.set(side*(.32+p*.35),2.85*p,-1.6*p);
     bird.rotation.set(-p*.65,-side*.7,side*p*.2);
   });
   return set;
