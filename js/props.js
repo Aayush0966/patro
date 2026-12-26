@@ -13,17 +13,34 @@ const L = 'lathe', R = 'round', C = 'clay', M = 'mat', B = 'bump';
 export const PAINT = { red: '#9b2a21', blue: '#1c4480', cream: '#f2d7b4', yellow: '#dd9a2d', marigold: '#e58e0c', brass: '#caa64b', gold: '#d9a742', leaf: '#4b7a3f' };
 const canvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
 const DHAKA = () => canvas(64, 64, (c) => { c.fillStyle = PAINT.red; c.fillRect(0, 0, 64, 64); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const i = (y + x) % 2; c.fillStyle = i ? '#8b0d12' : PAINT.gold; c.fillRect(x * 16, y * 16, 16, 16); c.fillStyle = i ? PAINT.gold : '#8b0d12'; c.fillRect(x * 16 + 6, y * 16 + 6, 4, 4); } });
-const FACE = (o) => canvas(64, 64, (c) => { c.fillStyle = PAINT.cream; c.fillRect(0, 0, 64, 64); c.strokeStyle = '#b22c1f'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, 26); c.quadraticCurveTo(32, 22, 64, 26); c.stroke(); c.fillStyle = '#1f100c'; c.beginPath(); c.arc(25, 22, 2, 0, 7); c.arc(39, 22, 2, 0, 7); c.fill(); });
+// The front of SphereGeometry (+Z) is at u=.25. Keep the forehead clear for tika.
+const FACE = (o) => canvas(256, 128, c => {
+  c.fillStyle = '#' + o.skin.toString(16); c.fillRect(0, 0, 256, 128);
+  for (const x of [50, 78]) {
+    c.fillStyle = '#32180e'; c.beginPath(); c.ellipse(x, 64, 3, 4, 0, 0, 7); c.fill();
+    c.fillStyle = '#ffead0'; c.fillRect(x - 1, 62, 1.5, 1.5);
+  }
+  c.strokeStyle = '#842119'; c.lineWidth = 2; c.beginPath();
+  c.moveTo(57, 77); c.quadraticCurveTo(64, 83, 71, 77); c.stroke();
+});
 const CLOTHES = (o) => canvas(64, 64, (c) => { c.fillStyle = o.cloth; c.fillRect(0, 0, 64, 64); c.fillStyle = '#7f121a'; for (let i = 0; i < 64; i += 8) c.fillRect(0, i, 64, 2); c.fillStyle = '#d9a742'; c.fillRect(0, 48, 64, 3); });
 const LATTICE = () => canvas(64, 128, (c) => { c.fillStyle = '#160d07'; c.fillRect(0, 0, 64, 128); c.fillStyle = '#7d5a2c'; for (let y = 0; y < 128; y += 16) c.fillRect(0, y, 64, 4); for (let x = 0; x < 64; x += 16) c.fillRect(x, 0, 4, 128); });
 export const painted = (map, rough = 0.7) => new T.MeshStandardMaterial({ map, roughness: rough });
-export const surface = (n, rough = 0.8, { color = null, size = 4 } = {}) => { const d = `assets/textures/${n}-d.webp`, m = new T.MeshStandardMaterial({ roughness: rough }); m.map = m.bumpMap = m.aoMap = null; m.map = new T.TextureLoader().load(d); m.bumpMap = new T.TextureLoader().load(d.replace('-d', '-n')); m.aoMap = new T.TextureLoader().load(d.replace('-d', '-a')); if (color) m.color.set(color); return m; };
+export const surface = (n, rough = 0.8, { color = '#ffffff', size = 1 } = {}) => {
+  const load = suffix => {
+    const t = new T.TextureLoader().load('assets/textures/' + n + '-' + suffix + '.webp');
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(size, size);
+    return t;
+  };
+  const map = load('d'); map.colorSpace = T.SRGBColorSpace;
+  return new T.MeshStandardMaterial({ color, roughness: rough, map, normalMap: load('n'), aoMap: load('a') });
+};
 export const plain = (color, rough = 0.7) => new T.MeshStandardMaterial({ color, roughness: rough });
 export const wood = (color, rough = 0.7) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: 0.05 });
 export const cloth = (color, rough = 0.9) => new T.MeshStandardMaterial({ color, roughness: rough });
 export const metal = (color, rough = 0.25, metal = 0.95) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
 export const sky = () => { const m = new T.Mesh(new T.SphereGeometry(300, 32, 15), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { top: { value: new T.Color('#6f97c8') }, bottom: { value: new T.Color('#e9c98f') } }, vertexShader: 'varying vec3 v; void main(){ v=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec3 v; uniform vec3 top,bottom; void main(){ gl_FragColor=vec4(mix(bottom,top,clamp(v.y/300.,0.,1.)),1.); }' })); m.stars = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(new Float32Array(600).map(() => (Math.random() - 0.5) * 480), 3)), new T.PointsMaterial({ color: 0xffffff, size: 0.7, sizeAttenuation: false })); m.stars.visible = false; m.add(m.stars); return m; };
-export const floor = () => { const m = new T.Mesh(new T.CircleGeometry(60, 48), surface('paving')); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; return m; };
+export const floor = () => { const m = new T.Mesh(new T.CircleGeometry(60, 48), surface('paving', .8, { size: 45 })); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; return m; };
 export const moon = () => { const m = new T.Mesh(new T.CircleGeometry(1, 40), new T.MeshBasicMaterial({ color: 0xfff6d6 })); m.lookAt(0, 0, 0); return m; };
 export const backdrop = (night, cover) => { const m = new T.Mesh(new T.CylinderGeometry(90, 90, 120, 32, 1, true), new T.MeshStandardMaterial({ side: T.BackSide, map: new T.TextureLoader().load(`assets/stories/${cover}.webp`) })); m.material.map.colorSpace = T.SRGBColorSpace; m.material.color.set(night); return m; };
 export function dolls(kind) {
@@ -36,7 +53,7 @@ export function dolls(kind) {
   const brow = new T.Group(); brow.add(new T.Mesh(new T.BoxGeometry(0.36 * o.h / 1.6, 0.05, 0.05), painted(DHAKA()))); brow.position.y = 1.78 * o.h / 1.6; g.add(brow);
   const neck = new T.Group(); neck.position.y = 1.5 * o.h / 1.6; g.add(neck);
   if (o.topi) { const topi = new T.Mesh(new T.LatheGeometry([[0.02, 0], [0.16, 0.02], [0.2, 0.08], [0.17, 0.12], [0, 0.13]].map(p => new T.Vector2(p[0] * o.h / 1.6, p[1] * o.h / 1.6)), 32), mat); topi.position.y = 1.72 * o.h / 1.6; g.add(topi); }
-  else { const cap = new T.Mesh(new T.SphereGeometry(0.16 * o.h / 1.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: o.hair, roughness: 0.8 })); cap.position.y = 1.75 * o.h / 1.6; g.add(cap); g.add(new T.Mesh(new T.SphereGeometry(0.025, 8, 6), metal(PAINT.brass, 0.3)).translateX(0.17 * o.h / 1.6).translateY(1.64 * o.h / 1.6)); }
+  else { const cap = new T.Mesh(new T.SphereGeometry(0.176 * o.h / 1.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: o.hair, roughness: 0.8 })); cap.position.y = 1.67 * o.h / 1.6; g.add(cap); g.add(new T.Mesh(new T.SphereGeometry(0.025, 8, 6), metal(PAINT.brass, 0.3)).translateX(0.17 * o.h / 1.6).translateY(1.64 * o.h / 1.6)); }
   if (o.crown) { const crown = new T.Group(); crown.position.y = 1.86 * o.h / 1.6; for (let i = 0; i < 5; i++) { const p = new T.Mesh(new T.ConeGeometry(0.035, 0.14, 4), metal(PAINT.gold, 0.25)); p.position.x = (i - 2) * 0.06; p.position.y = 0.07; crown.add(p); } g.add(crown); }
   const arms = [];
   for (const s of [-1, 1]) { const arm = new T.Group(); arm.position.set(s * 0.2 * o.h / 1.6, 1.35 * o.h / 1.6, 0); const m = new T.Mesh(new T.CylinderGeometry(0.03, 0.025, 0.5, 8), cloth); m.position.y = -0.25; arm.add(m); arm.rotation.z = s * 0.2; g.add(arm); arms.push(arm); }
@@ -57,7 +74,22 @@ export function flowers() {
   return g;
 }
 export function dashain() { const g = new T.Group(); const kalash = new T.Group(); kalash.add(new T.Mesh(new T.LatheGeometry([[0.02, 0], [0.14, 0.01], [0.2, 0.06], [0.14, 0.18], [0.08, 0.26], [0.09, 0.32], [0.13, 0.38], [0.06, 0.42], [0, 0.44]].map(p => new T.Vector2(p[0], p[1])), 32), metal(PAINT.brass, 0.3))); for (let i = 0; i < 3; i++) { const r = new T.Mesh(new T.TorusGeometry(0.13 - i * 0.02, 0.008, 6, 24), metal(PAINT.gold, 0.2)); r.rotation.x = Math.PI / 2; r.position.y = 0.1 + i * 0.06; kalash.add(r); } const leaves = new T.Group(); for (let i = 0; i < 9; i++) { const l = new T.Mesh(new T.SphereGeometry(0.12, 8, 4), plain(PAINT.leaf, 0.8)); l.scale.set(0.4, 1, 1); l.position.set(Math.cos(i / 9 * Math.PI * 2) * 0.1, 0.48, Math.sin(i / 9 * Math.PI * 2) * 0.1); l.rotation.z = i / 9 * Math.PI * 2; leaves.add(l); } kalash.add(leaves); const coconut = new T.Mesh(new T.SphereGeometry(0.09, 12, 8), plain('#6b4a2f', 0.8)); coconut.position.y = 0.48; kalash.add(coconut); const red = new T.Mesh(new T.CylinderGeometry(0.08, 0.12, 0.1, 12), cloth('#8b0d12', 0.9)); red.position.y = 0.42; kalash.add(red); kalash.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.kalash = kalash; g.add(kalash);
-  g.barley = (n = 200) => { const shoots = new T.InstancedMesh(new T.ConeGeometry(0.012, 0.25, 4), plain('#d8e36a', 0.8), n); const q = new T.Object3D(); for (let i = 0; i < n; i++) { q.position.set((Math.random() - 0.5) * 0.6, 0.12, (Math.random() - 0.5) * 0.6); q.rotation.set((Math.random() - 0.5) * 0.3, Math.random() * Math.PI, (Math.random() - 0.5) * 0.3); q.scale.set(1, 0.3, 1); q.updateMatrix(); shoots.setMatrixAt(i, q.matrix); } shoots.castShadow = true; g.add(shoots); shoots.grow = (t) => { for (let i = 0; i < n; i++) { const m = new T.Matrix4().extractRotation(shoots.instanceMatrix); shoots.setMatrixAt(i, m); } }; return shoots; };
+  g.barley = (n = 200) => { const shoots = new T.InstancedMesh(new T.ConeGeometry(0.012, 0.25, 4), plain('#d8e36a', 0.8), n); const q = new T.Object3D(); for (let i = 0; i < n; i++) { q.position.set((Math.random() - 0.5) * 0.6, 0.12, (Math.random() - 0.5) * 0.6); q.rotation.set((Math.random() - 0.5) * 0.3, Math.random() * Math.PI, (Math.random() - 0.5) * 0.3); q.scale.set(1, 0.3, 1); q.updateMatrix(); shoots.setMatrixAt(i, q.matrix); } shoots.castShadow = true; g.add(shoots); // Preserve each root while the blade stretches and bends.
+    const roots = Array.from({ length: n }, (_, i) => {
+      const a = i * 2.39996, r = .21 + .34 * Math.sqrt((i + .5) / n);
+      return [Math.cos(a) * r, Math.sin(a) * r, .55 + Math.random() * .6];
+    });
+    shoots.grow = (t, bend = 0) => {
+      roots.forEach(([x, z, h], i) => {
+        const height = Math.max(.001, h * t);
+        q.rotation.set(z * .5, 0, -x * .45 + bend);
+        q.position.set(x, 0, z); q.translateY(.125 * height);
+        q.scale.set(.55, height, .55); q.updateMatrix(); shoots.setMatrixAt(i, q.matrix);
+      });
+      shoots.instanceMatrix.needsUpdate = true;
+    };
+    shoots.grow(0);
+    return shoots; };
   const mk = (fn) => { const g2 = new T.Group(); fn(g2); return g2; };
   g.trident = mk((t) => { t.add(new T.Mesh(new T.CylinderGeometry(0.015, 0.015, 1.2, 8), metal(PAINT.gold, 0.25))); for (const s of [-1, 0, 1]) { const p = new T.Mesh(new T.ConeGeometry(0.03, 0.22, 8), metal(PAINT.gold, 0.25)); p.position.set(s * 0.09, 0.7, 0); t.add(p); } });
   g.discus = mk((t) => { const d = new T.Mesh(new T.TorusGeometry(0.14, 0.02, 8, 32), metal(PAINT.gold, 0.2)); d.rotation.x = Math.PI / 2; t.add(d); });
@@ -75,4 +107,4 @@ export function house() { const g = new T.Group(); const walls = new T.Mesh(new 
 export function temple(levels = 3) { const g = new T.Group(); const plinth = new T.Mesh(new T.BoxGeometry(4, 0.6, 4), surface('brick')); plinth.position.y = 0.3; plinth.castShadow = true; plinth.receiveShadow = true; g.add(plinth); for (let i = 0; i < levels; i++) { const w = 3.4 - i * 0.6, h = 1.1; const walls = new T.Mesh(new T.BoxGeometry(w, h, w), surface('brick')); walls.position.y = 0.6 + i * 1.1 + h / 2; walls.castShadow = true; g.add(walls); const r = roof(w + 0.6, 0.9, 1); r.position.y = 0.6 + (i + 1) * 1.1; g.add(r); } const finial = new T.Mesh(new T.ConeGeometry(0.15, 0.6, 8), metal(PAINT.gold, 0.2)); finial.position.y = 0.6 + levels * 1.1 + 0.9; g.add(finial); return g; }
 export function valley() { const g = new T.Group(); const houses = new T.InstancedMesh(new T.BoxGeometry(3, 2.4, 2.4), surface('brick'), 40); const q = new T.Object3D(); for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, r = 12 + Math.random() * 20; q.position.set(Math.cos(a) * r, 1.2, Math.sin(a) * r); q.rotation.y = Math.random() * Math.PI; q.updateMatrix(); houses.setMatrixAt(i, q.matrix); } g.add(houses); const lit = new T.InstancedMesh(new T.PlaneGeometry(0.5, 0.8), new T.MeshBasicMaterial({ color: 0xffc46b }), 40); for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, r = 12 + Math.random() * 20; q.position.set(Math.cos(a) * r, 1.5, Math.sin(a) * r + 1.21); q.rotation.y = Math.random() * Math.PI; q.updateMatrix(); lit.setMatrixAt(i, q.matrix); } g.add(lit); return g; }
 export function nepal() { const g = new T.Group(), hills = new Set(districts('hills', Object.keys(DISTRICTS))); g.pieces = {}; for (const [name, d] of Object.entries(DISTRICTS)) { const shape = new T.Shape(); shape.moveTo(d[0][0], d[0][1]); for (const p of d.slice(1)) shape.lineTo(p[0], p[1]); shape.closePath(); const m = new T.Mesh(new T.ExtrudeGeometry(shape, { depth: 0.06, bevelEnabled: false }), hills.has(name) ? plain('#d9ae7c', 0.62) : plain('#d9ae7c', 0.62)); m.hills = hills.has(name); g.add(m); g.pieces[name] = m; } return g; }
-export function swarm(color, n = 400) { const g = new T.Group(); const p = new T.PlaneGeometry(0.02, 0.02); const m = new T.InstancedMesh(p, new T.MeshBasicMaterial({ color, side: T.DoubleSide, transparent: true, opacity: 0.85 }), n); const q = new T.Object3D(); const petals = new Float32Array(n * 3); for (let i = 0; i < n; i++) { petals[i * 3] = (Math.random() - 0.5) * 8; petals[i * 3 + 1] = Math.random() * 6; petals[i * 3 + 2] = (Math.random() - 0.5) * 8; } m.geometry.setAttribute('position', new T.BufferAttribute(petals, 3)); m.burst = (x = 0, z = 0, spread = 3) => { for (let i = 0; i < n; i++) { q.position.set(x + (Math.random() - 0.5) * spread, Math.random() * 0.3, z + (Math.random() - 0.5) * spread); q.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI); q.updateMatrix(); m.setMatrixAt(i, q.matrix); } }; m.burst(0, 0, 3); return m; }
+export function swarm(color, n = 400) { const g = new T.Group(); const p = new T.PlaneGeometry(0.02, 0.02); const m = new T.InstancedMesh(p, new T.MeshBasicMaterial({ color, side: T.DoubleSide, transparent: true, opacity: 0.85 }), n); const q = new T.Object3D(); m.burst = (x = 0, z = 0, spread = 3) => { for (let i = 0; i < n; i++) { q.position.set(x + (Math.random() - 0.5) * spread, Math.random() * 0.3, z + (Math.random() - 0.5) * spread); q.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI); q.updateMatrix(); m.setMatrixAt(i, q.matrix); } }; m.burst(0, 0, 3); return m; }
