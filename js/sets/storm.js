@@ -6,6 +6,7 @@ export default async function storm(film) {
   const set=stage(film,'night'), {scene}=set, gifts=dashain();
   const [head,sword,shell]=await Promise.all([model('buffalo',1.45),model('sword',1.2),model('shell',.38)]);
   put(scene,head,.87,.55,.48);
+  set.portraitScale=1.22;
   const durga=put(scene,dolls('mother'),-.48,.18,0);
   durga.reach(1);
   put(scene,new T.PointLight('#ffba56',4,4),-.5,2.2,1.1);
@@ -24,6 +25,14 @@ export default async function storm(film) {
     const a=(i+.5)*circle/6;
     put(orbit,item,Math.cos(a)*1.15,Math.sin(a)*.98,0);
   });
+  // Start at Mahishasur. Let the gifts converge before the first offering.
+  set.gather=p=>{
+    orbit.visible=p>0;
+    orbit.scale.setScalar(1+1.5*(1-p));
+    orbit.position.z=-.12-1.4*(1-p);
+    durga.position.y=.18-.6*(1-p);
+    durga.visible=p>0;
+  };
   const petals=burst(set,1.3);
   set.do.hit=()=>petals('#ff9d24',-.5,1.35,.38);
   set.do.run=(_,p)=>{

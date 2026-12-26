@@ -4,6 +4,7 @@ import {stage,put,ball,street,colours,burst} from './stage.js';
 
 export function colour(film, evening) {
   const set=stage(film),{scene}=set;
+  set.portraitScale=1.15;
   if(evening) {
     const sky=set.skybox.material.uniforms;
     sky.top.value.set('#613272'); sky.bottom.value.set('#ff9567');
@@ -23,7 +24,7 @@ export function colour(film, evening) {
     street(scene);
     put(scene,temple(),-2,0,-3.2);
   }
-  const explosions=Array.from({length:3},()=>burst(set,1.35));
+  const explosions=Array.from({length:3},()=>powder(set,film));
   const people=[0,-1,1,-2,2].map((n,i)=>{
     const person=put(scene,dolls(i%2?'whitew':'white'),n*.57,0,-Math.abs(n)*.32);
     person.rotation.y=-n*.26;
@@ -43,4 +44,55 @@ export function colour(film, evening) {
   });
   set.updates.push(t=>people.forEach(({person},i)=>person.rotation.z=.06*Math.sin(3*t+i)));
   return set;
+}
+
+// A second, softer layer expands behind the individually tumbling grains.
+// One draw call per throw, with the same fixed-size pool reused on replay.
+function powder(set,film) {
+  const emit = burst(set,1.2);
+  const count = film.small ? 45 : 80;
+  const geometry = new T.PlaneGeometry(1,1);
+  const material = new T.ShaderMaterial({
+    uniforms: { pigment: {value:new T.Color()}, density: {value:0} },
+    transparent:true, depthWrite:false,
+    vertexShader:`
+      varying vec2 local;
+      void main(){
+        local=uv*2.-1.;
+        gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      varying vec2 local;
+      uniform vec3 pigment;
+      uniform float density;
+      void main(){
+        float alpha=pow(max(0.,1.-dot(local,local)),2.);
+        gl_FragColor=vec4(pigment,density*alpha);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const cloud=put(set.scene,new T.InstancedMesh(geometry,material,count));
+  cloud.visible=false; cloud.frustumCulled=false;
+  const seeds=Array.from({length:count},()=>[Math.random()-.5,Math.random(),Math.random()-.5]);
+  const m=new T.Object3D();
+  let age=0;
+  set.updates.push((t,dt)=>{
+    if(!cloud.visible)return;
+    age+=dt;
+    if(age>2.1){cloud.visible=false;return;}
+    material.uniforms.density.value=.55*Math.pow(1-age/2.1,2);
+    const spread=1-Math.exp(-2.4*age);
+    seeds.forEach(([x,y,z],i)=>{
+      m.position.set(x*1.8*spread,spread*(y*1.45-.24)-.23*age*age,z*.9*spread);
+      m.quaternion.copy(film.camera.quaternion);
+      m.scale.setScalar((.12+.61*spread)*(.65+y));
+      m.updateMatrix(); cloud.setMatrixAt(i,m.matrix);
+    });
+    cloud.instanceMatrix.needsUpdate=true;
+  });
+  return (color,x,y,z)=>{
+    emit(color,x,y,z); age=0;
+    material.uniforms.pigment.value.set(color).multiplyScalar(1.3);
+    cloud.position.set(x,y,z); cloud.visible=true;
+  };
 }
