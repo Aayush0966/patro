@@ -4,7 +4,7 @@ import { direct } from './direct.js';
 export const { sets, shots } = direct(STORIES.dashain, {
   jamara: [
     [-1.2, 1.55, 1.55, 0, .18, 0],
-    [8, [.32, .8, 1.48, 0, .24, 0], 1, { drag: true, wait: .52 }],
+    [8, [.32, .88, 1.64, 0, .31, 0], 1, { drag: true, wait: .52 }],
     [7, [.85, .47, .95, .04, .31, .12], 2],
   ],
   storm: [

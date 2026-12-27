@@ -24,14 +24,14 @@ export function band(parent, color, radius, width, y) {
 export function stage(film, mode='day') {
   const scene = new T.Scene(), night = mode === 'night', indoor = mode === 'room';
   scene.environment = film.air;
-  scene.environmentIntensity = night ? .22 : .55;
+  scene.environmentIntensity = night ? .43 : .55;
   const skybox = sky(), palette = skybox.material.uniforms;
   palette.top.value.set(night ? '#100924' : '#347ad3');
   palette.bottom.value.set(night ? '#493766' : '#ffe3ba');
   skybox.stars.visible = night;
   scene.add(skybox);
   scene.fog = new T.FogExp2(night ? '#251831' : '#e8bda2', night ? .056 : .047);
-  lights(scene, night ? {key:'#afbaff', power:1.2, fillPower:.5, rim:'#fd8048'} :
+  lights(scene, night ? {key:'#afbaff', power:1.65, fillPower:.82, rim:'#fd8048'} :
     {key:'#ffe2b8', at:[-4,6,4], power:2.65, rimPower:2});
   const ground = floor();
   if (indoor) {
@@ -79,7 +79,7 @@ export function lamp(set, x, y, z, size=1, lit=true) {
 }
 // Each impact has one bounded, reusable cloud with a ballistic arc.
 export function burst(set, spread=1) {
-  const cloud = swarm('#fff',160).children[0];
+  const cloud = swarm('#fff',160);
   cloud.visible = false; cloud.frustumCulled = false;
   set.scene.add(cloud);
   const particles = Array.from({length:cloud.count}, () => [Math.random()-.5, Math.random(), Math.random()-.5]);

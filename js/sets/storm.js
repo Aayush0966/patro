@@ -8,6 +8,8 @@ export default async function storm(film) {
   put(scene,head,.87,.55,.48);
   const durga=put(scene,dolls('mother'),-.48,.18,0);
   durga.reach(1);
+  put(scene,new T.PointLight('#ffba56',4,4),-.5,2.2,1.1);
+  put(scene,new T.PointLight('#ff4a29',2,3),1.75,1.22,1.32);
   const halo=put(durga,new T.Mesh(new T.TorusGeometry(.68,.026,10,72),metal('#ffc343')),0,1.52,-.26);
   const nights=Array.from({length:9},(_,i)=>{
     const a=i*circle/9;
