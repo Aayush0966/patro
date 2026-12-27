@@ -10,7 +10,7 @@ export function explain({w,n,month,monthLengths,disc,at,bs,ad}) {
     [w('Will offices close for every festival?', 'हरेक पर्वमा सबै कार्यालय बन्द हुन्छन्?'),
       w('Some holidays apply only in certain regions or to people celebrating them. Saturday is the usual weekly day off. Check with your destination before a visit, especially during Dashain and Tihar.','केही बिदा निश्चित ठाउँ वा पर्व मनाउने समुदायका लागि मात्र हुन्छन्। सामान्यतया शनिबार साप्ताहिक बिदा हुन्छ। विशेष गरी दशैँ र तिहारमा जानुअघि कार्यालय खुल्ने समय बुझ्नुहोस्।')],
     [w('Why might Today differ from my phone?', 'आजको मिति फोनमा भन्दा किन फरक देखिन्छ?'),
-      w('Patro uses Nepal Time, UTC+5:45, throughout the year. When it is 18:15 UTC on Monday, it is already midnight on Tuesday in Kathmandu.','पात्रोले वर्षभरि नेपालको समय प्रयोग गर्छ। यो यूटीसीभन्दा ५ घण्टा ४५ मिनेट अगाडि छ। सोमबार यूटीसीमा साँझ ६:१५ हुँदा काठमाडौँमा मङ्गलबार सुरु हुन्छ।')],
+      w('Sambat uses Nepal Time, UTC+5:45, throughout the year. When it is 18:15 UTC on Monday, it is already midnight on Tuesday in Kathmandu.','पात्रोले वर्षभरि नेपालको समय प्रयोग गर्छ। यो यूटीसीभन्दा ५ घण्टा ४५ मिनेट अगाडि छ। सोमबार यूटीसीमा साँझ ६:१५ हुँदा काठमाडौँमा मङ्गलबार सुरु हुन्छ।')],
     [w('How do I switch dates and save reminders?', 'मिति कसरी बदल्ने र कार्यक्रम कसरी राख्ने?'),
       w('Select a day on Calendar. Switch BS and AD to keep that day while changing the month grid. The larger number follows the chosen calendar. Add event saves one note per day in this browser only. It does not send alerts.','पात्रोमा दिन छानेर वि.सं. वा ई.सं. बदल्नुहोस्। दिन उही रहन्छ। ठूलो अङ्क छानिएको पात्रोको हो। कार्यक्रम राख्दा यसै ब्राउजरमा प्रतिदिन एउटा टिपोट रहन्छ। सूचना आउँदैन।')],
   ];
@@ -23,7 +23,7 @@ export function explain({w,n,month,monthLengths,disc,at,bs,ad}) {
     <p>${w('The AD year starts on 1 January. Nepal’s new year arrives on 1 Baisakh in mid-April. Watch the gap change twice below. For an exact conversion, look up the whole date instead of adding 57.', 'जनवरीमा इस्वी वर्ष बदलिन्छ। नेपाली नयाँ वर्ष अप्रिलको मध्यतिर वैशाख १ मा आउँछ। तल वर्षको अन्तर कसरी फेरिन्छ हेर्नुहोस्। सही मिति पत्ता लगाउन ५७ मात्र नजोडी पूरा मिति मिलाउनुहोस्।')}</p></div>
     <div class="example"><div class="compare"><b>AD</b><b>BS</b><b>${w('Gap','अन्तर')}</b></div>
     ${[[-1,30],[0,1],[8,17]].map(([m,d])=>`<a class="compare" href="./#date-${at(m,d).iso}"><span>${ad(m,d,true)}</span><span>${bs(m,d,true)}</span><b>+${n(m===0?57:56)}</b></a>`).join('')}
-    <p>${w('Select a row to see that day in Patro.','पात्रोमा दिन हेर्न पङ्क्ति छान्नुहोस्।')}</p>
+    <p>${w('Select a row to see that day in Sambat.','पात्रोमा दिन हेर्न पङ्क्ति छान्नुहोस्।')}</p>
     <label for="convert">${w('Look up an AD date','इस्वी मिति छान्नुहोस्')}</label>
     <input type="date" id="convert" value="2026-04-14" min="2026-01-01" max="2027-04-13">
     <output for="convert" id="converted"></output></div></section>
@@ -32,7 +32,7 @@ export function explain({w,n,month,monthLengths,disc,at,bs,ad}) {
     <div><h3>${w('Days per month in 2083 BS','वि.सं. २०८३ मा महिनाका दिन')}</h3><div class="months">${monthLengths().map((l,i)=>`<span>${month(i)} <b>${n(l)}</b></span>`).join('')}</div></div></section>
     <section id="moon"><div><small>${w('03 / The Moon','०३ / चन्द्रमा')}</small><h2>${w('What is a tithi?', 'तिथि के हो?')}</h2>
     <p>${w('A tithi is a lunar day. A new one begins each time the Moon gains another 12° on the Sun along the zodiac. Fifteen tithis lead from new moon to full moon (Shukla Paksha), then fifteen lead back (Krishna Paksha).','चन्द्रमाले सूर्यको तुलनामा राशिचक्रमा १२ डिग्री दूरी पार गर्दा एक तिथि पूरा हुन्छ। औँसीदेखि पूर्णिमासम्मका पन्ध्र तिथि शुक्ल पक्ष र त्यसपछि औँसीसम्मका पन्ध्र तिथि कृष्ण पक्ष हुन्।')}</p>
-    <p>${w('Patro shows the tithi at sunrise. One tithi can span two sunrises, or start and finish between them. That explains repeated and skipped labels.','पात्रोमा सूर्योदयको तिथि देखिन्छ। एउटै तिथि दुई सूर्योदयसम्म रहन वा दुई सूर्योदयबीच सुरु भएर सकिन सक्छ। त्यसैले तिथि दोहोरिन्छ वा छुट्छ।')}</p></div>
+    <p>${w('Sambat shows the tithi at sunrise. One tithi can span two sunrises, or start and finish between them. That explains repeated and skipped labels.','पात्रोमा सूर्योदयको तिथि देखिन्छ। एउटै तिथि दुई सूर्योदयसम्म रहन वा दुई सूर्योदयबीच सुरु भएर सकिन सक्छ। त्यसैले तिथि दोहोरिन्छ वा छुट्छ।')}</p></div>
     <div class="moons">${[0,4,8,12,15].map(t=>disc({t,waning:false})).join('')}<span>${w('New moon','औँसी')}</span><span>${w('Full moon','पूर्णिमा')}</span></div></section>
     <section><div><h2>${w('Common questions','प्रायः सोधिने प्रश्न')}</h2><p>० १ २ ३ ४ ५ ६ ७ ८ ९<br>0 1 2 3 4 5 6 7 8 9</p></div>
     <div>${faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>
