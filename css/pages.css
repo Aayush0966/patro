@@ -1,7 +1,12 @@
 #bar nav a{display:flex;align-items:center;text-decoration:none;white-space:nowrap}
 #bar nav a:focus-visible{outline:2px solid var(--light)}
 .bloom #art img{object-fit:cover;object-position:50% 47%}
-.bloom #art:after{background:linear-gradient(#05061498,#05061440 54%,var(--night))}
+.bloom #art:after{
+ background:radial-gradient(ellipse max(310px,35%) 42% at 50% 45%,#07091263,transparent),
+ linear-gradient(#050614a6,#05061438 54%,var(--night))
+}
+.spring h1 button{text-shadow:0 2px 12px #08091970}
+.tile span{text-wrap:balance;overflow-wrap:anywhere}
 body[data-page] #art{height:clamp(540px,46vw,800px)}
 body[data-page=festivals] #art img{object-position:50% 57%}
 body[data-page] #art:after{background:linear-gradient(#10081677,#10081642 45%,var(--night)),linear-gradient(90deg,#0d0c1b80,transparent)}
