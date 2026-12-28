@@ -96,7 +96,7 @@ export const FESTIVALS = [
     why: 'Laxmi, the goddess of wealth, visits homes that are clean and bright. So every door and window gets a lamp to show her the way.',
     how: 'Families draw a rangoli and small footprints leading inside, and light oil lamps at dusk. Children sing deusi and bhailo from door to door.',
     rule: 'The new Moon of Kartik. In 2083 it begins on the evening of Kukur Tihar.' },
-  { id: 'mha-puja', m: 7, d: 24, en: 'Gobardhan and Mha Puja', ne: 'गोवर्धन पूजा, म्ह पूजा', what: 'Farmers honour their oxen. Newars bless their own body and spirit, and Nepal Sambat 1147 begins.', rule: 'The first day of the waxing Moon of Kartik.' },
+  { id: 'mha-puja', m: 7, d: 24, en: 'Gobardhan and Mha Puja', short: 'Mha Puja', ne: 'गोवर्धन पूजा, म्ह पूजा', what: 'Farmers honour their oxen. Newars bless their own body and spirit, and Nepal Sambat 1147 begins.', rule: 'The first day of the waxing Moon of Kartik.' },
   { id: 'bhai-tika', m: 7, d: 25, en: 'Bhai Tika', ne: 'भाइटीका',
     what: 'Seven colours to keep a brother safe.',
     why: 'When Yama came for her brother, a sister asked him to wait until the tika faded and the garland dried. She used makhamali, a flower that never fades.',
