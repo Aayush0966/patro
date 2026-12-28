@@ -88,7 +88,7 @@ function cell(i) {
   if (!week && (english ? v.a : v.m) !== active()) return btn(`day:${i}`, main, 'other', `aria-label="${label}"`);
   const text = [...list.map(title), ...items.map(item => item.title)].join(', '), span = spans.find(([a, b]) => i >= a && i <= b), now = v === today();
   const cl = ['day', v === selected && 'chosen', now && 'todaymark', f && 'fest', !f && note && 'personal', span && 'span', span && (i === span[0] || v.dow === 0) && 'from', span && (i === span[1] || v.dow === 6) && 'to'].filter(Boolean).join(' ');
-  return btn(`day:${i}`, `${f ? `<span class="pic"><img src="assets/festivals/small/${f.id}.webp" alt=""></span>` : ''}<span class="pair"><strong>${main}</strong><small>${n(english ? v.d : v.g)}</small></span>${f ? `<span class="tag"><span>${title(f)}</span></span>` : note ? `<span class="tag">${icon('star')}<span>${esc(note)}</span>${items.length > 1 ? '<b>+' + n(items.length - 1) + '</b>' : ''}</span>` : v.t % 15 === 0 ? `<span class="lune">${disc(v)}</span>` : ''}${f && note ? `<span class="mine">${icon('star')}</span>` : ''}`,
+  return btn(`day:${i}`, `<span class="pair"><strong>${main}</strong><small>${n(english ? v.d : v.g)}</small></span>${f ? `<span class="tag">${thumb(f)}<span>${title(f)}</span></span>` : note ? `<span class="tag">${icon('star')}<span>${esc(note)}</span>${items.length > 1 ? '<b>+' + n(items.length - 1) + '</b>' : ''}</span>` : v.t % 15 === 0 ? `<span class="lune">${disc(v)}</span>` : ''}${f && note ? `<span class="mine">${icon('star')}</span>` : ''}`,
     cl, `aria-pressed="${v === selected}" aria-label="${label}${text ? `. ${esc(text)}` : ''}"`);
 }
 function cells() {
@@ -100,16 +100,28 @@ const switcher = (c, go) => `<div class="segments">${['BS', 'AD'].map((v, i) => 
 const weekList = () => `<div class="weeklist">${DAYS.slice(Math.max(FIRST.x, selected.x - selected.dow), selected.x - selected.dow + 7).map((v) => btn(`day:${v.x}`, `<b>${dates(v)[0]}</b><span>${tithi(v, ne)}</span><span>${[...on(v).map(title), ...plansOn(v).map(item => esc(item.title))].filter(Boolean).join(', ')}</span>`, v === selected ? 'picked' : '')).join('')}</div>`;
 
 function journal() {
-  const { m, d, dow, x } = selected, list = on(selected), k = active(), upcoming = list.length ? list : events.filter((f) => at(f.m, f.d).x > x).slice(0, 1);
-  const modes = `<div class="modes">${btn('month', w('Month', 'महिना'), '', `aria-pressed="${!week}"`)}${btn('week', w('Week', 'हप्ता'), '', `aria-pressed="${week}"`)}${btn(`gallery:${+english}`, w('Year', 'वर्ष'))}</div>`;
-  const pager = `<div class="pager">${round('prev', week ? w('Previous week', 'अघिल्लो हप्ता') : w('Previous month', 'अघिल्लो महिना'), 'prev', !target(-1))}${btn('today', w('Today', 'आज'), 'today', today() ? '' : 'disabled')}${round('next', week ? w('Next week', 'अर्को हप्ता') : w('Next month', 'अर्को महिना'), 'next', !target(1))}</div>`;
-  return `<div class="spring"><div class="season">${english ? w('Gregorian', 'इस्वी संवत्') : w('Bikram Sambat', 'विक्रम संवत्')}</div><h1>${btn(`gallery:${+english}`, `${month(k, english)} <em>${year(k, english)}</em>`)}</h1><div class="range">${range()}</div></div>
-<div class="journal"><div class="page"><div class="journalbar">${modes}${pager}</div>${cells()}${week ? weekList() : ''}</div>
-<aside><div class="selection" aria-live="polite"><div class="kicker">${selected === today() ? w('Today', 'आज') : w('Selected day', 'छानिएको दिन')}<span></span>${weekdays()[dow]}</div><h2>${dates(selected)[0]}</h2><p>${dates(selected)[1]}</p></div>
-${btn('learn:2', `${disc(at(m, d))}<span><small>${w('Tithi', 'तिथि')}</small>${tithi(selected, ne)}</span>`, 'lunarstrip')}
-${planner(selected)}
-<div class="festival-preview">${upcoming.length ? `<div class="kicker">${list.length ? w('On this day', 'यस दिन') : w('Next festival', 'आउँदो पर्व')}</div>${upcoming.map(line).join('')}` : ''}
-</div></aside></div>`;
+  const { dow, x } = selected, list = on(selected), k = active(), upcoming = list.length ? list : events.filter((f) => at(f.m, f.d).x > x).slice(0, 1);
+  const plansToday = plansOn(selected);
+  const nav = (dir, id, name) => round(id, name, id, !target(dir));
+  const feature = plansToday.length
+    ? btn('agenda', icon('star') + '<span>' + esc(plansToday[0].title) + '</span>', 'plans-link')
+    : upcoming.slice(0, 1).map(line).join('');
+  return `<div class="summit-title">
+    ${nav(-1, 'prev', week ? w('Previous week','अघिल्लो हप्ता') : w('Previous month','अघिल्लो महिना'))}
+    <h1>${btn(`gallery:${+english}`, month(k, english) + ' ' + year(k, english))}</h1>
+    ${nav(1, 'next', week ? w('Next week','अर्को हप्ता') : w('Next month','अर्को महिना'))}
+    <p>${range()}</p></div>
+    <section class="sheet">${cells()}${week ? weekList() : ''}
+    <div class="summary" aria-live="polite">
+      ${btn('agenda', `<b>${weekdays()[dow]}, ${dates(selected)[0]}</b><small>${dates(selected)[1]}</small>`, 'summary-date')}
+      ${btn('learn:2', disc(selected) + tithi(selected, ne), 'summary-moon')}
+      ${feature}
+      ${btn('add', icon('plus') + w('Add event','कार्यक्रम थप्नुहोस्'), 'create')}
+    </div></section>
+    <div class="dock">${btn('agenda',icon('grid') + w('My events','मेरा कार्यक्रम'))}
+      ${btn('today',w('Today','आज'),'',today()?'':'disabled')}
+      ${btn(week?'month':'week',week?w('Month','महिना'):w('Week','हप्ता'))}
+      ${btn(`gallery:${+english}`,w('All months','सबै महिना'))}</div>`;
 }
 
 let scene, pendingPrint;
@@ -118,8 +130,8 @@ async function showPrint(art, s) {
   pendingPrint = image;
   image.alt = '';
   image.fetchPriority = 'high';
-  image.style.objectPosition = `${s.focus}% top`;
-  image.src = `assets/months/${s.slug}.webp`;
+  image.style.objectPosition = s.id === 8 ? 'center top' : `${s.focus}% top`;
+  image.src = `assets/months/${s.slug === 'poush' ? 'summit' : s.slug}.webp`;
   try {
     await image.decode();
   } catch {
@@ -171,13 +183,26 @@ function paint(s) {
     art.innerHTML = `<img src="assets/photos/${page === 'festivals' ? 'jatra' : 'annapurna'}.webp" alt="" fetchpriority="high">`;
     return;
   }
+  document.body.dataset.season = s.slug;
+  if (s.id === 8 && !document.querySelector('.snowfall')) {
+    const snow = document.createElement('div');
+    snow.className = 'snowfall';
+    snow.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 38; i++) {
+      const flake = document.createElement('i');
+      flake.style.cssText = `left:${i*43.2%100}%;width:${1+i%4}px;animation-duration:${11+i%10}s;animation-delay:-${i*3.41}s`;
+      snow.append(flake);
+    }
+    art.after(snow);
+  }
   showPrint(art, s);
 }
 
 function render() {
   const s = page==="festivals"?SEASONS[6]:page==="learn"?SEASONS[4]:season(active()), { m } = selected, held = document.activeElement?.closest('#bar,#main,#source') ? document.activeElement.dataset.go : null; paint(s);
   root.lang = ne ? 'ne' : 'en'; document.title = `${w('Sambat', 'संवत्')} · ${month(active(), english)} ${year(active(), english)}`;
-  $('#bar').innerHTML = `<div class="brand">${icon('logo')}Sambat</div><nav>${links()}</nav><div class="tools">${switcher(english, 'system')}${btn('lang', w('नेपाली', 'English'), 'lang')}${btn('add', `${icon('plus')}<span>${w('Add event', 'कार्यक्रम')}</span>`, 'create', `aria-label="${w('Add event', 'कार्यक्रम')}"`)}</div>`;
+  $('#bar').innerHTML = `<div class="brand">${icon('logo')}Sambat</div><nav>${links()}</nav><div class="tools">${switcher(english, 'system')}${btn('lang', w('नेपाली', 'English'), 'lang')}${page === 'calendar' ? '' : btn('add', `${icon('plus')}<span>${w('Add event', 'कार्यक्रम')}</span>`, 'create', `aria-label="${w('Add event', 'कार्यक्रम')}"`)}</div>`;
+
   if(page!=='calendar') document.title='Sambat · '+$('nav [aria-current]').textContent;
   $('#main').innerHTML = page==='calendar' ? journal() : page==='festivals' ? directory() : explain({w,n,month,monthLengths,disc,at,bs,ad});
   if(page==='learn'){
@@ -251,20 +276,6 @@ function planRow(item, withDate = false) {
   return btn('edit:' + item.id, `<i class="dot ${item.category}"></i>
     <span><strong>${esc(item.title)}</strong>
     <small>${withDate ? dayLabel(day) + ' · ' : ''}${timeLabel(item)} · ${categoryName(item)}</small></span>${icon('next')}`, 'plan-row');
-}
-
-function planner(day) {
-  const items = plansOn(day);
-  const next = plans.find(item => item.date > day.iso);
-  return `<section class="planner">
-    <div class="plan-heading"><h3>${w('My day', 'मेरो दिन')}</h3>
-      ${btn('agenda', w('All events', 'सबै कार्यक्रम') + icon('next'))}</div>
-    ${storageError ? `<p role="alert">${unavailable()}</p>` : items.length ?
-      `<div class="day-plans">${items.map(item => planRow(item)).join('')}</div>` :
-      `<p>${w('No plans for this day.', 'यस दिन कुनै कार्यक्रम छैन।')}</p>`}
-    ${btn('add', icon('plus') + w('Add event', 'कार्यक्रम थप्नुहोस्'), 'create')}
-    ${!items.length && next ? `<div class="up-next">${w('Next up', 'आगामी कार्यक्रम')}${planRow(next, true)}</div>` : ''}
-  </section>`;
 }
 
 function agenda() {
@@ -367,7 +378,7 @@ const ACTIONS = {
   pick: (i) => { english = i >= 12; week = false; selected = DAYS[Math.max(FIRST.x, group(i % 12)[0].x)]; modal.close(); render(); window.scrollTo({ top: 0 }); },
   system: (i) => { english = !!i; render(); }, lang: () => { ne = !ne; render(); }, month: () => { week = false; render(); }, week: () => { week = true; render(); },
   today: () => { selected = today() ?? selected; render(); }, prev: () => { selected = target(-1) ?? selected; render(); }, next: () => { selected = target(1) ?? selected; render(); },
-  day: (i) => { const again = selected === DAYS[i]; selected = DAYS[i]; render(); $('.chosen')?.focus({ preventScroll: true }); const f = on(selected)[0]; if (f) festival(events.indexOf(f)); else if (plansOn(selected).length) $('.planner').scrollIntoView({ block: 'nearest' }); else if (again) editEvent(); },
+  day: (i) => { const again = selected === DAYS[i]; selected = DAYS[i]; render(); $('.chosen')?.focus({ preventScroll: true }); const f = on(selected)[0]; if (f) festival(events.indexOf(f)); else if (plansOn(selected).length) agenda(); else if (again) editEvent(); },
   locate: (i) => { const f = events[i]; if(page!=="calendar"){location.assign("./#date-"+at(f.m,f.d).iso);return;} week = false; selected = at(f.m, f.d); modal.close(); render(); window.scrollTo({ top: 0 }); $('.chosen')?.focus({ preventScroll: true }); },
 };
 document.addEventListener('click', (e) => {
