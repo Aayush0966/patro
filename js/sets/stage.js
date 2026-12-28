@@ -33,13 +33,11 @@ export function stage(film, mode='day') {
   scene.fog = new T.FogExp2(night ? '#251831' : '#e8bda2', night ? .056 : .047);
   lights(scene, night ? {key:'#afbaff', power:1.65, fillPower:.82, rim:'#fd8048'} :
     {key:'#ffe2b8', at:[-4,6,4], power:2.65, rimPower:2});
-  const ground = floor();
+  const ground = floor(indoor ? surface('darkwood', .7, {size:34}) : undefined);
   if (indoor) {
     scene.background = new T.Color(film.story.night);
     skybox.visible = false;
     scene.fog.color.set('#411722');
-    ground.material.dispose();
-    ground.material = surface('darkwood', .7, {size: 34});
     put(scene, new T.Mesh(new T.BoxGeometry(18, 9, .16), surface('cloth', .8, {color:'#832135',size:6})), 0, 3, -3);
     for (let x=-6; x<=6; x+=.55) {
       put(scene, new T.Mesh(new T.BoxGeometry(.082,7,.14), plain('#512617')), x, 3, -2.88);

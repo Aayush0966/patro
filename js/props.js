@@ -26,9 +26,17 @@ const FACE = (o) => canvas(256, 128, c => {
 const CLOTHES = (o) => canvas(64, 64, (c) => { c.fillStyle = o.cloth; c.fillRect(0, 0, 64, 64); c.fillStyle = '#7f121a'; for (let i = 0; i < 64; i += 8) c.fillRect(0, i, 64, 2); c.fillStyle = '#d9a742'; c.fillRect(0, 48, 64, 3); });
 const LATTICE = () => canvas(64, 128, (c) => { c.fillStyle = '#160d07'; c.fillRect(0, 0, 64, 128); c.fillStyle = '#7d5a2c'; for (let y = 0; y < 128; y += 16) c.fillRect(0, y, 64, 4); for (let x = 0; x < 64; x += 16) c.fillRect(x, 0, 4, 128); });
 export const painted = (map, rough = 0.7) => new T.MeshStandardMaterial({ map, roughness: rough });
+// Repeated houses share texture storage until the player releases its sets.
+const surfaces = new Map();
 export const surface = (n, rough = 0.8, { color = '#ffffff', size = 1 } = {}) => {
   const load = suffix => {
+    const key = [n, suffix, size].join('/');
+    if (surfaces.has(key)) return surfaces.get(key);
     const t = new T.TextureLoader().load('assets/textures/' + n + '-' + suffix + '.webp');
+    surfaces.set(key, t);
+    t.addEventListener('dispose', () => {
+      if (surfaces.get(key) === t) surfaces.delete(key);
+    });
     t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(size, size);
     return t;
   };
@@ -40,7 +48,7 @@ export const wood = (color, rough = 0.7) => new T.MeshStandardMaterial({ color, 
 export const cloth = (color, rough = 0.9) => new T.MeshStandardMaterial({ color, roughness: rough });
 export const metal = (color, rough = 0.25, metal = 0.95) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
 export const sky = () => { const m = new T.Mesh(new T.SphereGeometry(300, 32, 15), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { top: { value: new T.Color('#6f97c8') }, bottom: { value: new T.Color('#e9c98f') } }, vertexShader: 'varying vec3 v; void main(){ v=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec3 v; uniform vec3 top,bottom; void main(){ gl_FragColor=vec4(mix(bottom,top,clamp(v.y/300.,0.,1.)),1.); }' })); m.stars = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(new Float32Array(600).map(() => (Math.random() - 0.5) * 480), 3)), new T.PointsMaterial({ color: 0xffffff, size: 0.7, sizeAttenuation: false })); m.stars.visible = false; m.add(m.stars); return m; };
-export const floor = () => { const m = new T.Mesh(new T.CircleGeometry(60, 48), surface('paving', .8, { size: 45 })); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; return m; };
+export const floor = (material = surface('paving', .8, { size: 45 })) => { const m = new T.Mesh(new T.CircleGeometry(60, 48), material); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; return m; };
 export const moon = () => { const m = new T.Mesh(new T.CircleGeometry(1, 40), new T.MeshBasicMaterial({ color: 0xfff6d6 })); m.lookAt(0, 0, 0); return m; };
 export const backdrop = (night, cover) => { const m = new T.Mesh(new T.CylinderGeometry(90, 90, 120, 32, 1, true), new T.MeshStandardMaterial({ side: T.BackSide, map: new T.TextureLoader().load(`assets/stories/${cover}.webp`) })); m.material.map.colorSpace = T.SRGBColorSpace; m.material.color.set(night); return m; };
 export function dolls(kind) {

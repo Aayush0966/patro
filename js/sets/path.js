@@ -1,4 +1,5 @@
-import { house,moon,dolls } from '../props.js';
+import * as T from '../vendor/three.js';
+import { house,moon,dolls,plain } from '../props.js';
 import { stage,put,lamp,band,ball,colours,circle,model } from './stage.js';
 export async function path(film,full) {
   const set=stage(film,'night'), {scene}=set;
@@ -7,9 +8,12 @@ export async function path(film,full) {
   else {
     const lantern=await model('lantern',.63);
     put(scene,lantern,.76,.05,-1.75);
-    for(let i=0;i<46;i++) {
-      for(const side of [-1,1]) ball(scene,'#ffe1a9',side*.32,.008,2.4-.1*i,.027,.008,.027);
+    const dots = new T.InstancedMesh(new T.SphereGeometry(.027,8,6),plain('#ffe1a9'),92);
+    const point = new T.Matrix4().makeScale(1,.3,1);
+    for(let i=0;i<dots.count;i++) {
+      dots.setMatrixAt(i,point.setPosition(i % 2 ? .32 : -.32,.008,2.4-.1*Math.floor(i/2)));
     }
+    scene.add(dots);
     for(let i=0;i<16;i++){
       const a=i*circle/16;
       ball(scene,colours[i%4],.18*Math.sin(a),.014,.18*Math.cos(a),.038,.012,.075).rotation.y=a;
