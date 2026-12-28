@@ -94,6 +94,8 @@ export function play(id, { ne, dates, leave }) {
   }
   function flat() {
     box.classList.add('flat');
+    const chapter = story.chapters.find(c=>c.scene===current?.set);
+    if (chapter) box.style.setProperty('--still','url(../assets/stories/'+chapter.art+'.webp)');
     composer?.dispose(); renderer?.dispose();
     composer = renderer = null;
   }
@@ -175,11 +177,11 @@ export function play(id, { ne, dates, leave }) {
     if (applied) for (let j=0; j<(applied.do.n || 1); j++) done.add(j);
     if (set && renderer) {
       base.mainScene = ao.scene = set.scene;
-      set.reset?.();
+      if (cut || !applied) set.reset?.();
       set.do.run(set, progress, done);
     }
     box.classList.toggle('stills', !set);
-    box.style.setProperty('--still', 'url(../assets/stories/' + chapter.art + '.webp)');
+    box.style.setProperty('--still', renderer && set ? 'none' : 'url(../assets/stories/' + chapter.art + '.webp)');
     box.classList.remove('over','cut'); box.classList.add('inside');
     cap.querySelector('.kicker').textContent = w(next.say[0]) + (next.day ? ' · '+bs(...next.day) : '');
     cap.querySelector('p').textContent = w(next.say[1]);
@@ -221,7 +223,8 @@ export function play(id, { ne, dates, leave }) {
     lean.lerp(hand,1-Math.exp(-6*dt));
     const distance = eye.distanceTo(aim);
     // Widen portrait shots, keeping the subject above the caption safe area.
-    eye.sub(aim).multiplyScalar(Math.max(1, Math.pow(1/camera.aspect,.65)));
+    const framing = camera.aspect < .85 ? film.sets[s.set].portraitScale ?? 1 : 1;
+    eye.sub(aim).multiplyScalar(framing*Math.max(1, Math.pow(1/camera.aspect,.65)));
     eye.x += distance*.16*lean.x; eye.y += distance*.11*lean.y;
     camera.position.copy(eye.add(aim));
     aim.y -= distance*(camera.aspect < .8 ? .14 : .065);
@@ -236,7 +239,7 @@ export function play(id, { ne, dates, leave }) {
   function frame(now) {
     if (gone) return;
     raf = requestAnimationFrame(frame);
-    const ms = now-last || 16, dt = Math.min(.12,ms/1000);
+    const ms = Math.max(0, now-last || 16), dt = Math.min(.12,ms/1000);
     last = now;
     if (!current || over || document.hidden || (!going && !dirty)) return;
     dirty = false;
@@ -284,7 +287,7 @@ export function play(id, { ne, dates, leave }) {
       const part=clamp(0,1,(i+p-c.from)/(c.end-c.from));
       spots.children[j].style.setProperty('--played',part*100+'%');
     });
-    if (going && p===1) to(i+1);
+    if (going && !held && p===1) to(i+1);
   }
   box.addEventListener('click', e => {
     const key = e.target.closest('[data-t]')?.dataset.t;
@@ -315,12 +318,14 @@ export function play(id, { ne, dates, leave }) {
     const dx=e.clientX-grab.x, dy=e.clientY-grab.y;
     if (Math.hypot(dx,dy)<12) return;
     grab.far=true;
-    if (held && current.drag) {
+    if (current?.drag && !amount && !held && renderer && film.sets[current.set]) hold();
+    if (held && current?.drag) {
       hit(); grab.x=e.clientX; grab.y=e.clientY;
     } else { dirty = true; hand.set(clamp(-1,1,dx/200),clamp(-1,1,-dy/200)); }
   });
   canvas.addEventListener('pointerup',()=>{
     if (grab && !grab.far && current && !over) {
+      if (current.do && !current.do.targets && !amount && !held && renderer && film.sets[current.set]) hold();
       if (!held) to(i+1);
       else if (!current.do.targets) hit();
     }

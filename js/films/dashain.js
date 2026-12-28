@@ -30,4 +30,8 @@ export const { sets, shots } = direct(STORIES.dashain, {
     [7, [1.2, 2.6, 6, 0, 2.85, -3], 1],
   ],
 });
+const battle=shots.filter(s=>s.set==='storm');
+battle[0].run=set=>set.gather(0);
+battle[1].run=(set,p)=>set.gather(1-Math.pow(1-p,3));
+battle[2].run=set=>set.gather(1);
 export default { sets, shots };
