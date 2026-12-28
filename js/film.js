@@ -212,6 +212,7 @@ export function play(id, { ne, dates, leave }) {
     const n = current.do.n || 1;
     if (j == null) { j=0; while (done.has(j)) j++; }
     done.add(j); wait = 0; amount = done.size/n;
+    if (targets.children[j]) targets.children[j].hidden = true;
     film.sets[current.set].do.hit?.(j);
     sound.ring(300+j*38,.08,1.4);
     held = amount < 1; prompt();
