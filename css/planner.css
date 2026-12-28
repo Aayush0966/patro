@@ -1,0 +1,61 @@
+/* Day planner uses the current month's paper and ink colours. */
+.planner,.festival-preview,.plan-row span,.editor label,.find-plans input{min-width:0}
+.plan-heading,.find-plans{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.plan-heading h3{font-size:1.06rem;font-weight:650}
+.plan-heading button{font-size:.86rem;color:var(--accent);gap:3px;min-height:40px}
+.plan-heading svg,.plan-row svg{width:16px}
+.planner p,.up-next,.plan-row small{color:var(--muted);font-size:.87rem}
+.planner p{margin:0 0 10px}
+.journal .planner .create{display:inline-flex;min-height:42px}
+.day-plans{max-height:215px;overflow:auto;margin-bottom:8px}
+.plan-row{display:flex;width:100%;gap:10px;align-items:center;text-align:left;justify-content:flex-start;padding:10px 0;min-height:48px}
+.plan-row+.plan-row{border-top:1px solid var(--line)}
+.plan-row strong,.plan-row small{display:block;overflow-wrap:anywhere}
+.plan-row strong{font-size:1rem;font-weight:600;color:var(--ink)}
+.plan-row small{margin-top:2px}
+.plan-row:hover strong,.plan-row:hover svg{color:var(--accent)}
+.plan-row svg{margin-left:auto}
+.dot{height:10px;width:10px;flex:none;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px #0001}
+.dot.work{background:#6098da}.dot.family{background:#32a687}.dot.birthday{background:#ec7396}.dot.study{background:#aa81dc}
+.up-next,.festival-preview:not(:empty){border-top:1px solid var(--line);padding-top:14px}
+.up-next{margin-top:16px}
+.festival-preview .kicker{margin-bottom:10px}
+.planner .plan-row:focus-visible{outline-offset:-2px}
+.journal .personal .tag b{font-size:.7rem}
+.agenda,.plan-dialog{width:min(480px,94vw);max-height:90dvh;overscroll-behavior:contain}
+.find-plans{margin-bottom:14px}
+.find-plans input{margin:0;color-scheme:dark}
+.editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;color-scheme:dark}
+.editor label{font-size:.86rem;color:var(--muted)}
+.editor :is(input,textarea,select){display:block;margin:5px 0 0;font:inherit;font-size:1rem;line-height:1.4;color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:12px;padding:10px;width:100%;max-width:100%;min-width:0;min-height:46px;background:var(--wash)}
+.editor option{color:var(--ink);background:var(--panel)}
+.editor textarea{resize:vertical}
+.editor :is(input,textarea,select):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.editor label:first-child,.editor label:nth-child(2),.editor output,.editor label:last-of-type,.editor .step{grid-column:1/-1}
+.editor output{font-size:.93rem;color:var(--accent);margin-top:-8px}
+.editor .step{margin-top:0;flex-wrap:wrap;gap:6px}
+.editor .step button{min-height:44px}
+.editor [data-go=remove]{color:#ffaba9}
+@media(min-width:721px) and (max-width:960px){
+ .journal aside{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .journal aside .selection{grid-row:1;grid-column:1}
+ .journal aside .lunarstrip{grid-row:2;grid-column:1}
+ .journal aside .planner{grid-row:1/4;grid-column:2}
+ .journal aside .festival-preview{grid-row:3;grid-column:1}
+}
+@media(max-width:720px){
+ .journal aside{grid-template-columns:minmax(0,1fr)}
+ .journal .personal .tag{display:flex;gap:2px;line-height:1}
+ .journal .personal .tag span{display:none}
+ .journal .personal .tag b{font-size:.6rem}
+ .journal .planner .create{width:100%;min-height:44px}
+ .plan-heading button{min-height:44px}
+ .plan-dialog h2,.agenda h2{font-size:2.1rem}
+ .plan-dialog,.agenda{padding:18px}
+ .plan-dialog .mhead,.agenda .mhead{top:-18px}
+}
+@media(max-width:370px){
+ .editor{grid-template-columns:minmax(0,1fr)}
+ .bloom #bar .brand svg{width:24px}
+ .tools .lang{font-size:.78rem}
+}
