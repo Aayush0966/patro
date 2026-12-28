@@ -82,7 +82,9 @@ export function play(id, { ne, dates, leave }) {
   document.addEventListener('patro:leave', out);
   box.addEventListener('cancel', e => { e.preventDefault(); quit(); });
   window.addEventListener('resize', size);
+  let dirty = true;
   function size() {
+    dirty = true;
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
     if (!renderer) return;
@@ -95,9 +97,9 @@ export function play(id, { ne, dates, leave }) {
     composer?.dispose(); renderer?.dispose();
     composer = renderer = null;
   }
-  try {
+  if (!still) try {
     renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
     renderer.toneMapping = T.ACESFilmicToneMapping;
     size();
     const room = new T.RoomEnvironment(), pm = new T.PMREMGenerator(renderer);
@@ -157,10 +159,14 @@ export function play(id, { ne, dates, leave }) {
     const token = ++version, next = shots[Math.max(0,k)];
     const cut = current?.set !== next.set || over;
     current = null; held = false; grab = null; prompt();
-    if (cut) box.classList.add('cut');
-    const set = await need(next.set);
+    if (cut) {
+      box.classList.add('cut');
+      cap.classList.remove('on');
+    }
+    const [set] = await Promise.all([need(next.set),
+      cut && i >= 0 && !still ? new Promise(resolve => setTimeout(resolve,220)) : null]);
     if (token !== version || gone) return;
-    i = Math.max(0,k); current = next;
+    i = Math.max(0,k); current = next; dirty = true;
     over = false; t = wait = 0; last = performance.now();
     done.clear(); hand.set(0,0); lean.set(0,0);
     const chapter = chapters.find(c => c.set === next.set);
@@ -202,7 +208,7 @@ export function play(id, { ne, dates, leave }) {
     if (!current || !held || done.has(j)) return;
     if (!going) run(true);
     const n = current.do.n || 1;
-    if (j == null) for (j=0;done.has(j);j++);
+    if (j == null) { j=0; while (done.has(j)) j++; }
     done.add(j); wait = 0; amount = done.size/n;
     film.sets[current.set].do.hit?.(j);
     sound.ring(300+j*38,.08,1.4);
@@ -232,10 +238,12 @@ export function play(id, { ne, dates, leave }) {
     raf = requestAnimationFrame(frame);
     const ms = now-last || 16, dt = Math.min(.12,ms/1000);
     last = now;
-    if (!current || over || document.hidden) return;
+    if (!current || over || document.hidden || (!going && !dirty)) return;
+    dirty = false;
     const s = current, set = film.sets[s.set];
     if (going) {
       film.time.value += dt;
+      if (held && !renderer) { held=false; prompt(); }
       if (held) {
         wait += dt;
         if (wait > (done.size ? 2.5 : 7)) hit();
@@ -252,8 +260,21 @@ export function play(id, { ne, dates, leave }) {
       s.run?.(set,p,dt);
       set.update(film.time.value,going ? dt : 0);
       shoot(s,p,dt);
-      try { composer.render(dt); } catch (error) { console.warn(error); flat(); }
+      try {
+        if (composer) composer.render(dt);
+        else renderer.render(set.scene,camera);
+      } catch (error) {
+        console.warn('Film effects unavailable',error);
+        composer?.dispose(); composer = null;
+        try { renderer.render(set.scene,camera); } catch { flat(); held = false; prompt(); }
+      }
       frames++; if (ms>34) slow++;
+      if (frames===12 && slow>=10 && ms>100 && composer) {
+        // Keep input responsive on GPUs struggling even with the first shots.
+        composer.dispose(); composer = null;
+        renderer.shadowMap.enabled = false;
+        ratio = .8; size();
+      }
       if (frames===60) {
         if (slow>40 && ratio>.8) { ratio=Math.max(.8,ratio*.75); size(); }
         frames=slow=0;
@@ -269,7 +290,7 @@ export function play(id, { ne, dates, leave }) {
     const key = e.target.closest('[data-t]')?.dataset.t;
     if (key==='begin' || key==='again') jump(0);
     if (key==='play') { run(!going); canvas.focus(); }
-    if (key==='sound') toggleSound();
+    if (key==='sound') { toggleSound(); canvas.focus(); }
     if (key==='close') quit();
     if (key==='open') quit('date');
     if (key==='act') hit();
@@ -296,7 +317,7 @@ export function play(id, { ne, dates, leave }) {
     grab.far=true;
     if (held && current.drag) {
       hit(); grab.x=e.clientX; grab.y=e.clientY;
-    } else hand.set(clamp(-1,1,dx/200),clamp(-1,1,-dy/200));
+    } else { dirty = true; hand.set(clamp(-1,1,dx/200),clamp(-1,1,-dy/200)); }
   });
   canvas.addEventListener('pointerup',()=>{
     if (grab && !grab.far && current && !over) {
