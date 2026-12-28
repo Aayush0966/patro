@@ -51,3 +51,40 @@ Month lengths come from the published patro, checked against two independent ope
 - District map: [nepal-geojson](https://github.com/Acesmndr/nepal-geojson) by Aashish Manandhar (MIT).
 - Tithi: computed with [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT).
 - Fonts: Figtree and Anek Devanagari (SIL Open Font License, texts in `assets/fonts/`).
+
+## Festival films
+
+Serve the repository root with `python -m http.server 8000` and visit
+`/#dashain`, `/#tihar` or `/#holi`. The calendar loads the renderer only
+when a viewer opens a film. The original chapter text and festival dates
+live in `js/stories.js`. The shot lists in `js/films/` use those sentences
+directly. Scene builders live in `js/sets/`.
+
+Use the chapter reel to seek, the arrow keys to move by shot, Space to
+pause and Escape to close. Tap, drag or use the prompt button to join in.
+Enter performs an action when the canvas has focus. After a short wait the
+film performs unattended actions. Sound starts muted. Reduced motion and
+unavailable WebGL use chapter paintings with the same captions and controls.
+
+Run `node --test tests/films.test.mjs` with Node 22+ to check the bilingual
+scripts and local assets. For visual checks, play both languages at narrow
+and wide widths. Test the six lamp targets in different orders, jump back
+and relight them, then check replay, browser Back and the calendar link.
+
+### Film assets
+
+The renderer in `js/vendor/three.js` is an esbuild ESM bundle of Three.js
+0.187.0, postprocessing 6.39.6, n8ao 2.1.2 and the meshoptimizer 1.3.0
+decoder. The entry exports Three.js, GLTFLoader, RoomEnvironment,
+MeshoptDecoder, EffectComposer, RenderPass, EffectPass, BloomEffect,
+VignetteEffect, NoiseEffect, SMAAEffect and N8AOPostPass. License notices
+are alongside the bundle.
+
+Poly Haven CC0 assets are packed locally. The seven model sources are
+`bull_head`, `antique_estoc`, `stone_fire_pit`, `carved_wooden_plate`,
+`lambis_shell`, `brass_diya_lantern` and `wooden_bowl_01`. The seven
+material sources are `castle_brick_02_red`, `clay_roof_tiles_02`,
+`damp_sand`, `brick_floor_003`, `dark_wood`, `fine_grained_wood` and
+`rough_linen`. The crow, dog and cow are Blender sculpts made for Patro.
+The new chapter and festival illustrations were made with OpenAI image
+generation. The original calendar backgrounds remain in place.

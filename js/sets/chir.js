@@ -16,7 +16,7 @@ export default function chir(film) {
     }
   }
   let wind=0;
-  set.do.run=(_,p)=>{pole.rotation.z=(1-p)*-.8; wind=p;};
+  set.do.run=(_,p)=>{pole.rotation.z=(1-p)*(film.camera.aspect<.85?-.29:-.8); wind=p;};
   set.updates.push(t=>strips.forEach((m,i)=>m.rotation.z=wind*.67+Math.sin(4*t+i*.73)*.23));
   return set;
 }

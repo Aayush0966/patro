@@ -25,7 +25,8 @@ export async function blessing(film,seven) {
   } else {
     for(let i=0;i<5;i++) {
       const blade=put(boy,flowers().leaf(.12),.121,1.13,0);
-      blade.rotation.set(1.3,0,.45+i*.15); blade.scale.set(.16,1,2);
+      blade.material.color.set('#ffe174');
+      blade.rotation.set(-1.24,.12+i*.12,.24); blade.scale.set(.1,.8,1.75);
       ears.push(blade);
     }
   }
