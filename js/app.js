@@ -118,7 +118,7 @@ async function showPrint(art, s) {
   pendingPrint = image;
   image.alt = '';
   image.fetchPriority = 'high';
-  image.style.objectPosition = `${s.focus}% center`;
+  image.style.objectPosition = `${s.focus}% top`;
   image.src = `assets/months/${s.slug}.webp`;
   try {
     await image.decode();

@@ -308,9 +308,19 @@ body.bloom{transition:--night .42s,--light .42s}
  .spot b{font-size:.7rem;padding:4px 7px}
 }
 
-/* The header and month share a single uninterrupted illustration. */
-.almanac{--bar-height:72px;--print-height:max(260px,21.875vw);--letter-shadow:0 1px 3px #08101ed9,0 2px 10px #07122585}
-.almanac #art{height:var(--print-height)}
+/* The header occupies the first 336px of each 1536 × 1024 landscape.
+   Match that boundary at either cover scale, including tall phones. */
+.almanac{
+  --bar-height:72px;--min-header:260px;
+  --print-height:max(var(--min-header),21.875vw,32.8125vh);
+  --letter-shadow:0 1px 3px #08101ed9,0 2px 10px #07122585
+}
+.almanac #art{
+  position:fixed;inset:0;pointer-events:none;
+  height:calc(var(--print-height) * 1024 / 336)
+}
+.almanac #source{color:white;font-weight:550;text-shadow:var(--letter-shadow)}
+.almanac #source button{text-shadow:inherit}
 .almanac #bar{height:var(--bar-height);background:transparent;filter:none}
 .almanac #bar :is(.brand,nav a,.lang){color:white;text-shadow:var(--letter-shadow)}
 .almanac #bar .brand svg{color:inherit;filter:drop-shadow(0 1px 3px #07122599)}
@@ -347,7 +357,7 @@ body.bloom{transition:--night .42s,--light .42s}
 html:lang(ne) .almanac .spring h1{font-size:clamp(3.2rem,5.8vw,7rem);margin-top:12px}
 html:lang(ne) .almanac :is(.season,.kicker){letter-spacing:0}
 @media(max-width:720px){
-  .almanac{--bar-height:94px;--print-height:clamp(218px,51vw,254px)}
+  .almanac{--bar-height:94px;--min-header:clamp(218px,51vw,254px)}
   .almanac #bar{row-gap:0;padding-top:6px}
   .almanac .spring{padding-bottom:8px}
   .almanac .spring h1{font-size:min(10.5vw,3.7rem)}
