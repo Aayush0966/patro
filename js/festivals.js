@@ -1,5 +1,5 @@
 // Every festival from Baisakh to Chaitra 2083. m counts months from 0 (Baisakh). Dates follow the published patro for 2083.
-// picture: assets/festivals/{id}.webp, with a small copy in assets/festivals/small. story: the 3D story the day belongs to.
+// The story field links related dates to a shared festival account.
 // who, where: who keeps it, and where. on: districts to light up on the map ('all', 'hills', 'rice' or a list). spots: [name, longitude, latitude, side of the label].
 export const FESTIVALS = [
   { id: 'new-year', m: 0, d: 1, en: 'Nepali New Year', ne: 'नयाँ वर्ष', icon: 'sun',
