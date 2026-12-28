@@ -47,7 +47,6 @@ const icon = (id) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" st
 const btn = (go, label, cl = '', attr = '') => `<button type="button" class="${cl}" data-go="${go}" ${attr}>${label}</button>`;
 const round = (go, label, ico, off = false) => btn(go, icon(ico), 'circle', `aria-label="${label}" ${off ? 'disabled' : ''}`);
 const thumb = f => `<i class="thumb">${icon(f.icon)}</i>`;
-const photo = s => ['phewa','pokhara','pokhara','pokhara','annapurna','phewa','kathmandu','annapurna','annapurna','phewa','kathmandu','phewa'][(s.id + (s.id>=12?9:0))%12];
 const links = () => [['calendar','./',w('Calendar','पात्रो')],['festivals','festivals.html',w('Festivals','चाडपर्व')],['learn','how-it-works.html',w('How it works','पात्रो बुझौँ')]].map(([id,url,label])=>`<a href="${url}" ${page===id?'aria-current="page"':''}>${label}</a>`).join('');
 
 function disc({ t, waning }) { // the Moon, drawn from the tithi. Not an astronomical reading.
@@ -126,8 +125,8 @@ function paint(s) {
   const [night, light, base, fg, tone, tint] = s.colors, vars = { night, light, base, fg, tone, tint, btnInk: parseInt(base.slice(1, 3), 16) < 128 ? night : '#ffffff' };
   for (const [k, v] of Object.entries(vars)) document.body.style.setProperty(`--${k}`, v);
   $('meta[name=theme-color]').content = night;
-  const name = page==='festivals'?'jatra':page==='learn'?'annapurna':photo(s);
-  art.innerHTML=`<img src="assets/photos/${name}.webp" alt="" fetchpriority="high">`;
+  const name = page==='festivals'?'jatra':page==='learn'?'annapurna':s.photo;
+  art.innerHTML=`<img src="assets/photos/${name}.webp" alt="" fetchpriority="high" ${page==="calendar" ? `style="object-position:50% ${s.focus}%"` : ""}>`;
 }
 
 function render() {
@@ -157,7 +156,7 @@ function popup(head, html, kind = '') {
   if (!modal.open) modal.showModal(); modal.scrollTop = 0;
 }
 function gallery(c) {
-  popup(w('All months', 'सबै महिना'), `<div class="gallerybar">${switcher(c, 'gallery')}<b>${year(0, c)}</b></div><div class="tiles">${SEASONS.slice(c * 12, c * 12 + 12).map((s) => { const [night, light, base, fg, tone, tint] = s.colors; return btn(`pick:${s.id}`, `<img src="assets/photos/${photo(s)}.webp" alt=""><strong>${w(s.en, s.ne)}</strong><span>${w(...({annapurna:["Annapurna","अन्नपूर्ण"],pokhara:["Pokhara","पोखरा"],phewa:["Phewa Lake","फेवा ताल"],kathmandu:["Kathmandu","काठमाडौँ"]}[photo(s)]))}</span><div>${[night, light, tone, tint].map((k) => `<i style="background:${k}"></i>`).join('')}</div>`, 'tile', `style="background:${base};color:${fg}" aria-pressed="${s === season(active())}"`); }).join('')}</div>`);
+  popup(w('All months', 'सबै महिना'), `<div class="gallerybar">${switcher(c, 'gallery')}<b>${year(0, c)}</b></div><div class="tiles">${SEASONS.slice(c * 12, c * 12 + 12).map((s) => { const [night, light, base, fg, tone, tint] = s.colors; return btn(`pick:${s.id}`, `<img src="assets/photos/${s.photo}.webp" alt="" loading="lazy" style="object-position:50% ${s.focus}%"><strong>${w(s.en, s.ne)}</strong><span>${w(s.name,s.nameNe)}</span><div>${[night, light, tone, tint].map((k) => `<i style="background:${k}"></i>`).join('')}</div>`, 'tile', `style="background:${base};color:${fg}" aria-pressed="${s === season(active())}"`); }).join('')}</div>`);
 }
 function map(f) {
   const all = Object.keys(DISTRICTS), lit = districts(f.on, all), name = (s) => (ne ? SPOTS[s] ?? s.split(', ').map((q) => SPOTS[q] ?? q).join(', ') : s);
