@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patro, the Twelve Gates</title>
+<meta name="claude:search" content="An opening screen for Patro, a Nepali calendar. Twelve glowing rooms stand one behind another, each entered through a gate cut in the shape of a stupa. Scrolling walks through the year 2083, one room per month with its own colour, weather and festivals, and one oil lamp for every day.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+body{height:1150vh;background:#2a1f5c;color:#fff;font:400 18px/1.45 Anek,system-ui,sans-serif}
+canvas{cursor:default}canvas:active{cursor:default}
+.bar{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:18px max(20px,5vw)}
+.bar b{font:700 30px/1.4 Anek,sans-serif;font-stretch:112%}
+h1{font:600 clamp(44px,6.1vw,104px)/.94 Anek,sans-serif;font-stretch:82%;letter-spacing:-.025em;text-wrap:balance}
+#one{left:max(20px,5vw);top:46%;translate:0 -50%;width:min(31vw,500px)}
+#one p{font-size:clamp(17px,1.4vw,21px);margin:18px 0 22px;max-width:30ch;text-wrap:pretty}
+#go{padding:14px 26px 11px;border-radius:6px;font-weight:600;background:#fff;color:#a3172b}
+#go:hover{background:#ffe9d6}
+#room{left:max(20px,5vw);top:84px;width:min(27vw,440px)}
+#room strong{display:block;font:600 clamp(62px,8.4vw,142px)/1.12 Anek,sans-serif;font-stretch:84%;letter-spacing:-.02em;white-space:nowrap}
+#room b{display:block;font:600 clamp(20px,1.7vw,26px)/1.3 Anek,sans-serif}
+#date{white-space:nowrap}
+.over::before{content:"";position:absolute;inset:auto 0 0;height:96px;background:linear-gradient(#1a083000,#1a08308c)}
+#room span{display:block;font-size:clamp(16px,1.3vw,19px);max-width:30ch;text-wrap:pretty}
+#end{inset:88px 20px auto;text-align:center}
+.over.dawn{color:#5a1020}.over.dawn::before{display:none}
+#end h2{font:600 clamp(40px,5.4vw,88px)/1 Anek,sans-serif;font-stretch:82%;letter-spacing:-.025em}
+#end p{margin-top:10px}
+#path{position:absolute;inset:auto max(12px,5vw) 16px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+#path button{height:48px;font-size:14px;font-weight:500;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;overflow:hidden}
+#path button::after{content:"";height:6px;width:100%;border-radius:3px;background:var(--c);box-shadow:0 0 0 1px #ffffff55}
+#path button[aria-current=true]::after{height:14px;box-shadow:0 0 0 2px #fff}
+#path button:focus-visible{outline-offset:-3px}
+.lab{position:absolute;left:0;top:0;padding:5px 11px 2px;border-radius:5px;background:#fff;color:#8e1428;font-weight:600;font-size:15px;line-height:1.3;white-space:nowrap;opacity:0;transition:opacity .25s}
+@media(max-width:640px),(max-aspect-ratio:4/5){
+  #one,#room{left:20px;right:20px;width:auto;top:76px;translate:none}#one button{position:absolute;top:calc(100dvh - 76px - 134px);left:0}
+  h1{font-size:clamp(46px,14.4vw,84px)}
+  #one p{margin:10px 0 14px}
+  #room strong{font-size:clamp(52px,15vw,96px);line-height:1.1}
+  #path{inset:auto 12px 10px}#path button span{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Twelve glowing rooms, one behind another, each entered through a stupa-shaped gate. Scroll to walk."></canvas>
+<div class="over">
+  <div class="bar"><b lang="ne">पात्रो</b><span id="today"></span></div>
+  <div class="part on" id="one">
+    <h1>Walk through the year 2083</h1>
+    <p>Twelve rooms, one for each month. Every lamp is a day.</p>
+    <button id="go">Walk to today</button>
+  </div>
+  <div class="part" id="room"><strong lang="ne" id="ne"></strong><b id="date"></b><span id="note"></span></div>
+  <div class="part" id="end"><h2>And then 2084 begins</h2><p>14 April 2027</p></div>
+  <div id="labs"></div>
+  <nav id="path" aria-label="Months"></nav>
+</div>
+<script type="module" src="gates.js"></script>
+</body>
+</html>

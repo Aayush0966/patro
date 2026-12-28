@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patro, Prayer Flags</title>
+<meta name="claude:search" content="An opening screen for Patro, a Nepali calendar. Twelve strings of cloth prayer flags in blue, white, red, green and yellow cross a Himalayan sky, one string per month and one flag per day of 2083. The cursor is the wind, and touching a flag shows its date and festival.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+html,body{height:100%;overflow:hidden}
+body{background:#5fa3d4;color:#fff;font:400 18px/1.5 Mukta,system-ui,sans-serif;touch-action:none}
+canvas{touch-action:none;cursor:pointer}canvas:active{cursor:pointer}
+.bar{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:16px max(20px,5vw);color:#0d2f55}
+.bar b{font:600 32px/1.4 Eczar,serif}
+#one{position:absolute;left:max(20px,5vw);bottom:clamp(26px,6vh,60px);width:min(46vw,620px);transition:opacity .4s}
+h1{font:600 clamp(44px,5.9vw,96px)/.98 Eczar,serif;letter-spacing:-.035em;text-wrap:balance}
+#one p{font-size:clamp(17px,1.4vw,20px);max-width:36ch;margin-top:14px;text-wrap:pretty}
+#read{position:absolute;right:max(20px,5vw);bottom:clamp(26px,6vh,60px);text-align:right;width:min(42vw,400px)}
+#read strong{display:block;font:600 clamp(26px,2.5vw,40px)/1.15 Eczar,serif;letter-spacing:-.02em;text-wrap:balance}
+#read span{display:block}
+#go{margin-top:16px;padding:12px 24px 10px;border-radius:4px;font-weight:600;background:#c8202f;color:#fff}
+#go:hover{background:#a81824}
+#tag{position:absolute;left:0;top:0;padding:4px 10px 2px;border-radius:3px;background:#fff;color:#a5152a;font-weight:600;font-size:15px;line-height:1.4;white-space:nowrap;transition:opacity .2s}
+@media(max-width:640px),(max-aspect-ratio:4/5){
+  #one{right:20px;width:auto;bottom:178px}
+  h1{font-size:clamp(42px,12.6vw,84px)}
+  #one p{margin-top:8px}
+  #read{left:20px;right:20px;width:auto;bottom:22px;text-align:left}
+  #read strong{font-size:26px}#go{margin-top:10px}
+}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Twelve strings of prayer flags over the Himalaya, one flag for each day of the year."></canvas>
+<div class="over">
+  <div class="bar"><b lang="ne">पात्रो</b><span id="today"></span></div>
+  <div id="one">
+    <h1>A flag for every day</h1>
+    <p>Twelve strings, 365 flags. Move across them to stir the wind, and touch one to read its date.</p>
+  </div>
+  <div id="read" aria-live="polite"><strong id="what"></strong><span id="when"></span><button id="go">Find today</button></div>
+  <span id="tag" style="opacity:0"></span>
+</div>
+<script type="module" src="flags.js"></script>
+</body>
+</html>

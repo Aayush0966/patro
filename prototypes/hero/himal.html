@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patro hero, Himal</title>
+<meta name="claude:search" content="Hero section for Patro, a free Nepali calendar site. Dawn over a 3D model of the mountain Gaurishankar built from real elevation data, under today's Nepali date in large Devanagari. Scrolling turns the crimson dawn into a marigold noon with twelve suns, one per month, then a blue night with the fifteen moons of Dashain. In English and Nepali.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#8E0F24">
+<style>
+@font-face{font-family:Gotu;src:url(shared/fonts/gotu-devanagari.woff2) format('woff2');font-display:swap;unicode-range:U+900-97F,U+200C-200D,U+25CC,U+A8FB}
+@font-face{font-family:Gotu;src:url(shared/fonts/gotu-latin.woff2) format('woff2');font-display:swap;unicode-range:U+20-7E,U+A0-FF,U+2013-2026}
+@font-face{font-family:Mukta;font-weight:400;src:url(shared/fonts/mukta-devanagari-400-normal.woff2) format('woff2');font-display:swap;unicode-range:U+900-97F,U+200C-200D,U+25CC,U+A8FB}
+@font-face{font-family:Mukta;font-weight:400;src:url(shared/fonts/mukta-latin-400-normal.woff2) format('woff2');font-display:swap;unicode-range:U+20-7E,U+A0-FF,U+2013-2026}
+@font-face{font-family:Mukta;font-weight:600;src:url(shared/fonts/mukta-devanagari-600-normal.woff2) format('woff2');font-display:swap;unicode-range:U+900-97F,U+200C-200D,U+25CC,U+A8FB}
+@font-face{font-family:Mukta;font-weight:600;src:url(shared/fonts/mukta-latin-600-normal.woff2) format('woff2');font-display:swap;unicode-range:U+20-7E,U+A0-FF,U+2013-2026}
+:root{color-scheme:dark;--simrik:#A81226;--lakh:#4A0719;--rice:#FFEEDC;--marigold:#FFB02E}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{background:var(--simrik);scroll-behavior:smooth}
+body{background:linear-gradient(#7E0C24,#B8182B 45%,#F2703F 66%,#3B1140);background-attachment:fixed;color:var(--rice);font:400 1.125rem/1.5 Mukta,'Noto Sans Devanagari',system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+::selection{background:var(--marigold);color:var(--lakh)}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}
+#sky,#marks{position:fixed;inset:0;width:100%;height:100%;height:100lvh}
+#sky{opacity:0;transition:opacity 1s}
+#sky.on{opacity:1}
+#marks{z-index:1;pointer-events:none;overflow:hidden}
+#marks span{position:absolute;left:0;top:0;text-align:center;white-space:nowrap;line-height:1.2;font-size:1rem;will-change:transform,opacity;opacity:0}
+#marks .n{font-weight:600;color:#7A1408;font-size:var(--nsize,1.0625rem)}
+#marks .m{color:var(--lakh);font-weight:600}
+#marks .f b{display:block;font-weight:600}
+#peak{font-size:.9375rem!important;line-height:1.35!important;--stem:44px}
+#peak::after{content:"";position:absolute;left:50%;top:100%;margin-top:4px;height:var(--stem);width:1px;background:currentColor;opacity:.7}
+header{position:absolute;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:clamp(14px,2.2vw,28px) clamp(20px,5vw,72px)}
+.mark{color:inherit;text-decoration:none;font:400 1.875rem/1.4 Gotu,Mukta,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+[data-lang-toggle]{min-height:44px;padding:0 2px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
+[data-lang-toggle]:hover{text-decoration-thickness:2px}
+main{position:relative;z-index:2;pointer-events:none}
+main a{pointer-events:auto}
+section{min-height:100vh;min-height:100svh;padding:0 clamp(20px,5vw,72px);text-align:center;display:flex;flex-direction:column;align-items:center}
+section+section{margin-top:60vh}
+section:last-child{margin-bottom:10vh}
+h1,h2{font-family:Gotu,Mukta,serif;font-weight:400;text-wrap:balance}
+h1{padding-top:clamp(84px,11.5vh,132px);font-size:clamp(3.5rem,11.4vw,10.5rem);line-height:1.28;letter-spacing:-.01em;white-space:nowrap}
+h2{padding-top:25vh;font-size:clamp(2.4rem,5.4vw,5rem);line-height:1.1;letter-spacing:-.02em}
+:lang(ne) h2{letter-spacing:0;line-height:1.3}
+p{max-width:44ch;margin-top:.2rem;font-size:clamp(1.0625rem,1.45vw,1.3125rem);text-wrap:balance}
+h2+p{margin-top:1.1rem;max-width:46ch}
+#noon{color:var(--lakh)}
+.go{display:inline-flex;align-items:center;min-height:52px;margin-top:1.4rem;padding:2px 30px 0;border-radius:26px;background:var(--rice);color:#8C0F22;font-weight:600;text-decoration:none;transition:background-color .18s}
+.go:hover{background:var(--marigold);color:var(--lakh)}
+@media(max-width:760px){
+  h1{padding-top:96px;font-size:15.6vw}
+  h2{padding-top:13vh}
+  p{max-width:30ch}
+  h2+p{max-width:36ch}
+  #marks .f{font-size:.875rem}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#sky{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="#dawn" lang="ne" aria-label="Patro, back to top">पात्रो</a>
+  <button data-lang-toggle lang="ne">नेपाली</button>
+</header>
+<canvas id="sky" role="img" aria-label="Sunrise beside the twin summits of Gaurishankar, seen from the south-west"></canvas>
+<div id="marks" aria-hidden="true"></div>
+<main>
+  <section id="dawn">
+    <h1 id="bs" lang="ne">२०८३</h1>
+    <p id="ad"></p>
+    <a class="go" href="#noon" data-ne="किन, हेर्नुहोस्">See why</a>
+  </section>
+  <section id="noon">
+    <h2 data-ne="महिना सूर्यले बनाउँछ">The Sun makes the months</h2>
+    <p data-ne="वर्षमा सूर्य बाह्र राशि पार गर्छ। एक राशि, एक महिना। जाडोमा पृथ्वी छिटो घुम्छ, त्यसैले असार ३२ दिनको छ, माघ २९ दिनको मात्र।">It crosses twelve signs of the zodiac in a year, one for each month. Earth moves faster in winter, so Asar takes 32 days and Magh only 29.</p>
+  </section>
+  <section id="night">
+    <h2 data-ne="चाडपर्व चन्द्रमाले सार्छ">The Moon moves the festivals</h2>
+    <p data-ne="दसैं औंसीको भोलिपल्ट सुरु भएर पूर्णिमामा सकिन्छ। त्यसैले विजया दशमी २०८१ मा असोज २६, २०८२ मा असोज १६ र २०८३ मा कात्तिक ४ गते पर्‍यो।">Dashain starts the day after a new Moon and ends on the full one. So its main day fell on 12 October in 2024, 2 October in 2025 and 21 October in 2026.</p>
+  </section>
+</main>
+<script type="module" src="himal.js"></script>
+</body>
+</html>

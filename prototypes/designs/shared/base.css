@@ -1,0 +1,30 @@
+/* Shared by all the designs: fonts, reset and the few rules every hero needs. */
+@font-face{font-family:Gotu;src:url(fonts/gotu-devanagari.woff2) format('woff2');unicode-range:U+900-97F,U+200C-200D,U+25CC}
+@font-face{font-family:Gotu;src:url(fonts/gotu-latin.woff2) format('woff2');unicode-range:U+20-7E,U+A0-FF,U+2013-2026}
+@font-face{font-family:Yatra;src:url(fonts/yatra-one-devanagari-400-normal.woff2) format('woff2');unicode-range:U+900-97F,U+200C-200D,U+25CC}
+@font-face{font-family:Yatra;src:url(fonts/yatra-one-latin-400-normal.woff2) format('woff2');unicode-range:U+20-7E,U+A0-FF,U+2013-2026}
+@font-face{font-family:Anek;font-weight:100 800;font-stretch:75% 125%;src:url(fonts/anek-devanagari.woff2) format('woff2');unicode-range:U+900-97F,U+200C-200D,U+25CC}
+@font-face{font-family:Anek;font-weight:100 800;font-stretch:75% 125%;src:url(fonts/anek-latin.woff2) format('woff2');unicode-range:U+20-7E,U+A0-FF,U+2013-2026}
+@font-face{font-family:Mukta;font-weight:400;src:url(fonts/mukta-devanagari-400-normal.woff2) format('woff2');unicode-range:U+900-97F,U+200C-200D,U+25CC}
+@font-face{font-family:Mukta;font-weight:400;src:url(fonts/mukta-latin-400-normal.woff2) format('woff2');unicode-range:U+20-7E,U+A0-FF,U+2013-2026}
+@font-face{font-family:Mukta;font-weight:600;src:url(fonts/mukta-devanagari-600-normal.woff2) format('woff2');unicode-range:U+900-97F,U+200C-200D,U+25CC}
+@font-face{font-family:Mukta;font-weight:600;src:url(fonts/mukta-latin-600-normal.woff2) format('woff2');unicode-range:U+20-7E,U+A0-FF,U+2013-2026}
+@font-face{font-family:Eczar;font-weight:400 800;src:url(fonts/eczar-devanagari-wght-normal.woff2) format('woff2');unicode-range:U+900-97F,U+200C-200D,U+25CC}
+@font-face{font-family:Eczar;font-weight:400 800;src:url(fonts/eczar-latin-wght-normal.woff2) format('woff2');unicode-range:U+20-7E,U+A0-FF,U+2013-2026}
+@font-face{font-family:Matangi;font-weight:300 900;src:url(fonts/matangi-devanagari-wght-normal.woff2) format('woff2');unicode-range:U+900-97F,U+200C-200D,U+25CC}
+@font-face{font-family:Matangi;font-weight:300 900;src:url(fonts/matangi-latin-wght-normal.woff2) format('woff2');unicode-range:U+20-7E,U+A0-FF,U+2013-2026}
+@font-face{font-family:Tiro;font-weight:400;src:url(fonts/tiro-devanagari-sanskrit-devanagari-400-normal.woff2) format('woff2');unicode-range:U+900-97F,U+200C-200D,U+25CC}
+@font-face{font-family:Tiro;font-weight:400;src:url(fonts/tiro-devanagari-sanskrit-latin-400-normal.woff2) format('woff2');unicode-range:U+20-7E,U+A0-FF,U+2013-2026}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{overscroll-behavior:none;-webkit-text-size-adjust:100%;scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+body{position:relative;-webkit-font-smoothing:antialiased;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+canvas:active{cursor:grabbing}
+.over{position:fixed;inset:0;pointer-events:none}
+.over button{pointer-events:auto}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.part{position:absolute;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .45s,transform .6s cubic-bezier(.2,.7,.2,1),visibility 0s .45s}
+.part.on{opacity:1;visibility:visible;transform:none;transition-delay:.12s,.12s,0s}
+@media(prefers-reduced-motion:reduce){.part{transition:none;transform:none}}

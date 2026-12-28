@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patro hero, Year</title>
+<meta name="claude:search" content="Hero section for Patro, a free Nepali calendar site. A 3D flower of 365 petals, one per day of the year 2083, each as tall as the Moon was bright that night, stands around a golden Sun on a deep red field. Point at a petal to read its date; scroll to see how the Sun sets the months and the Moon moves the festivals. In English and Nepali.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#A80F20">
+<style>
+@font-face{font-family:Anek;src:url(shared/fonts/anek-devanagari.woff2) format('woff2');font-weight:100 800;font-stretch:75% 125%;font-display:swap;unicode-range:U+900-97F,U+200C-200D,U+25CC,U+A8FB}
+@font-face{font-family:Anek;src:url(shared/fonts/anek-latin.woff2) format('woff2');font-weight:100 800;font-stretch:75% 125%;font-display:swap;unicode-range:U+20-7E,U+A0-FF,U+2013-2026}
+:root{color-scheme:dark;--simrik:#B3121F;--lakh:#6E0A20;--akshata:#FFEBD6;--sayapatri:#FFB52E;--jamara:#DDE86A}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{background:var(--lakh);scroll-behavior:smooth}
+body{background:var(--simrik);color:var(--akshata);font:400 1.0625rem/1.55 Anek,'Noto Sans Devanagari',system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+::selection{background:var(--sayapatri);color:var(--lakh)}
+:focus-visible{outline:2px solid var(--akshata);outline-offset:4px;border-radius:4px}
+#sky{position:fixed;inset:0;width:100%;height:100%;height:100lvh;touch-action:pan-y;cursor:grab}
+#sky.drag{cursor:grabbing}
+header{position:absolute;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:clamp(14px,2.2vw,28px) clamp(20px,5vw,72px)}
+.mark{color:inherit;text-decoration:none;font-weight:700;font-size:1.75rem;line-height:1.4}
+button,.go{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+[data-lang-toggle]{min-height:44px;padding:0 2px;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.32em}
+main{position:relative;z-index:2;pointer-events:none}
+main a,main button{pointer-events:auto}
+section{min-height:100vh;min-height:100svh;padding:0 clamp(20px,5vw,72px);display:flex;flex-direction:column;justify-content:center}
+section+section{margin-top:45vh}
+section:last-child{margin-bottom:12vh}
+h1,h2{font-weight:700;font-stretch:86%;letter-spacing:-.022em;line-height:.94;white-space:pre-line}
+h1{font-size:clamp(3.1rem,7.4vw,6.6rem);}
+h2{font-size:clamp(2.5rem,5.2vw,4.6rem);}
+:lang(ne) h1,:lang(ne) h2{letter-spacing:0;line-height:1.16}
+:lang(ne) h1{font-size:clamp(2.7rem,6.2vw,5.5rem)}
+p{max-width:34ch;margin-top:1.35rem;font-size:clamp(1.0625rem,1.25vw,1.2rem);text-wrap:pretty}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;margin-top:2rem}
+.go{display:inline-flex;align-items:center;min-height:52px;padding:3px 26px 0;border-radius:26px;background:var(--akshata);color:#8C0D1E;font-weight:600;text-decoration:none;transition:background-color .18s}
+.go:hover{background:var(--sayapatri);color:#5A0719}
+.find{min-height:52px;font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.34em}
+.find:hover,[data-lang-toggle]:hover{text-decoration-thickness:2px}
+#day{position:fixed;z-index:2;left:0;top:0;pointer-events:none;white-space:nowrap;line-height:1.35;will-change:transform;transition:opacity .25s}
+#day b{display:block;font-weight:700;font-size:1.5rem;line-height:1.2}
+#day span{display:block;font-size:.9375rem}
+#fests{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#fests span{position:absolute;left:0;top:0;font-weight:600;font-size:1rem;line-height:1.2;white-space:nowrap;will-change:transform,opacity}
+#fests span::after{content:"";position:absolute;left:0;top:100%;width:1px;height:var(--stem,26px);margin-top:5px;background:var(--jamara)}
+@media(max-width:760px){
+  #intro{justify-content:flex-start;padding-top:92px}
+  section+section{justify-content:flex-start;padding-top:9vh}
+  p{max-width:34ch;margin-top:1rem}
+  .act{margin-top:1.3rem;gap:10px 22px}
+  #day b{font-size:1.25rem}
+  #fests span{font-size:.875rem}
+}
+@media(max-height:640px) and (min-width:761px){h1{font-size:clamp(2.8rem,5.6vw,4.4rem)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="#intro" lang="ne" aria-label="Patro, back to top">पात्रो</a>
+  <button data-lang-toggle lang="ne">नेपाली</button>
+</header>
+<canvas id="sky" role="img" aria-label="A ring of 365 petals around a golden Sun. Each petal is one day of 2083 and its height is the brightness of the Moon that night."></canvas>
+<div id="fests" aria-hidden="true"></div>
+<div id="day" aria-live="polite"></div>
+<main>
+  <section id="intro">
+    <h1 data-ne="नेपाल किन&#10;२०८३ मा छ?">In Nepal,&#10;it is already&#10;2083.</h1>
+    <p data-ne="महिना सूर्यले बनाउँछ। चाडपर्व चन्द्रमाले सार्छ। यी ३६५ पत्तीमा पूरै वर्ष छ: एक दिनको एक पत्ती, त्यो रातको चन्द्रमा जति उज्यालो, पत्ती त्यति अग्लो।">Here is the whole year, one petal for each day. The brighter the Moon that night, the taller the petal.</p>
+    <div class="act">
+      <a class="go" href="#sun" data-ne="वर्ष कसरी चल्छ">See how it works</a>
+      <button class="find" id="find" data-ne="आजको दिन देखाउनुहोस्">Show me today</button>
+    </div>
+  </section>
+  <section id="sun">
+    <h2 data-ne="महिना&#10;सूर्यले बनाउँछ">The Sun makes&#10;the months</h2>
+    <p data-ne="सूर्य नयाँ राशिमा पुगेपछि नयाँ महिना सुरु हुन्छ। जाडोमा पृथ्वी सूर्यको नजिक भएर छिटो घुम्छ। त्यसैले यो वर्ष असार ३२ दिनको छ, माघ २९ दिनको मात्र।">A month begins when the Sun enters a new sign of the zodiac. Earth moves faster in winter, when it is closest to the Sun, so this year Asar has 32 days and Magh only 29.</p>
+  </section>
+  <section id="moon">
+    <h2 data-ne="चाडपर्व&#10;चन्द्रमाले सार्छ">The Moon moves&#10;the festivals</h2>
+    <p data-ne="अग्ला पत्ती पूर्णिमा हुन्, होचा औंसी। दसैं तिथिमा पर्छ, गतेमा होइन। त्यसैले विजया दशमी २०८१ मा असोज २६, २०८२ मा असोज १६ र २०८३ मा कात्तिक ४ गते पर्‍यो।">Peaks are full Moons, valleys are new ones. Dashain follows them, not the date: its main day fell on 12 October in 2024, 2 October in 2025 and 21 October in 2026.</p>
+  </section>
+</main>
+<script type="module" src="year.js"></script>
+</body>
+</html>

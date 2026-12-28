@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patro, the Moon</title>
+<meta name="claude:search" content="An opening screen for Patro, a Nepali calendar. A large real Moon is dragged through its nights, a spiral of small moons turns around it, and the page says which Nepali festival falls on each night. Scrolling lays out all 365 moons of the year 2083 in rows.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+body{height:320vh;background:#17184a;color:#fdf3e4;font:400 18px/1.5 Mukta,system-ui,sans-serif}
+.bar{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:18px max(20px,5vw)}
+.bar b{font:400 32px/1.4 Gotu,Mukta,sans-serif}
+h1,h2{font:400 clamp(40px,5.6vw,92px)/1.04 Gotu,Mukta,sans-serif;letter-spacing:-.03em;text-wrap:balance}
+.part p{font-size:clamp(17px,1.35vw,20px);max-width:36ch;margin-top:18px;text-wrap:pretty}
+#one{left:max(20px,5vw);top:50%;translate:0 -52%;width:min(42vw,640px)}
+.night{margin-top:clamp(26px,5vh,56px);min-height:112px}
+.night strong{display:block;font:400 clamp(28px,2.5vw,40px)/1.2 Gotu,Mukta,sans-serif}
+.night span{display:block;opacity:.86}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.go button{padding:12px 24px 10px;border-radius:26px;font-weight:600;background:#cf2f3f;color:#fff}
+.go button+button{background:none;box-shadow:inset 0 0 0 1.5px #fdf3e4a0}
+.go button:hover{background:#b92434}.go button+button:hover{background:#fdf3e424}
+#two{left:max(20px,5vw);right:max(20px,5vw);top:88px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 5vw;align-items:end}
+#two h2{font-size:clamp(38px,4.2vw,66px)}
+#two p{margin:0;max-width:48ch}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:15px;line-height:1.2;padding:5px 10px 3px;border-radius:14px;background:#cf2f3f;color:#fff;opacity:0;transition:opacity .25s;will-change:transform}
+@media(max-width:640px),(max-aspect-ratio:4/5){
+  #one{top:84px;translate:none;width:auto;right:20px}
+  h1{font-size:clamp(38px,11.4vw,64px)}
+  .part p{margin-top:10px}
+  .night{position:absolute;margin:0;min-height:0;top:var(--night);left:0;right:0;text-align:center}
+  .go{justify-content:center;margin-top:12px}
+  #two{grid-template-columns:minmax(0,1fr);gap:10px;top:80px}
+  .tag{font-size:14px}
+}
+@media(max-height:640px) and (min-width:641px){.night{margin-top:18px;min-height:90px}h1{font-size:46px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="The Moon tonight, with the nights around it. Drag to change the night."></canvas>
+<div class="over">
+  <div class="bar"><b lang="ne">पात्रो</b><span id="today"></span></div>
+  <div class="part on" id="one">
+    <h1>Festivals follow the Moon</h1>
+    <p>Drag the Moon through its nights and see which festival each one brings.</p>
+    <div class="night" aria-live="polite"><strong id="what"></strong><span id="when"></span><span id="phase"></span>
+      <div class="go"><button id="next">Next festival</button><button id="now">Tonight</button></div></div>
+  </div>
+  <div class="part" id="two">
+    <h2>One year, 365 moons</h2>
+    <p>Each row is one lunar month. Buddha Jayanti, Janai Purnima, Yomari Punhi and Holi line up because all four wait for the full Moon.</p>
+  </div>
+  <div id="tags" lang="en"></div>
+</div>
+<script type="module" src="moon.js"></script>
+</body>
+</html>

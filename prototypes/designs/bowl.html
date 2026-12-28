@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patro, the Singing Bowl</title>
+<meta name="claude:search" content="An opening screen for Patro, a Nepali calendar. A hammered bronze singing bowl has the twelve months of 2083 engraved around its rim. Rubbing the rim with a red mallet moves through the year, makes the bowl sing, and swirls each month's colour into the water.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+html,body{height:100%;overflow:hidden}
+body{background:#0f5257;color:#fff3df;font:400 18px/1.5 Mukta,system-ui,sans-serif;touch-action:none}
+canvas{touch-action:none}
+.bar{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:16px max(20px,5vw)}
+.bar b{font:400 34px/1.4 Tiro,serif}
+#one{position:absolute;left:max(20px,5vw);top:50%;translate:0 -50%;width:min(35vw,540px)}
+h1{font:400 clamp(44px,5.7vw,94px)/1.02 Tiro,serif;letter-spacing:-.03em;text-wrap:balance}
+#one p{font-size:clamp(17px,1.35vw,20px);max-width:33ch;margin-top:16px;text-wrap:pretty}
+#read{margin-top:clamp(22px,4.5vh,44px);min-height:88px}
+#read strong{display:block;font:400 clamp(27px,2.4vw,38px)/1.2 Tiro,serif}
+#read span{display:block}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.go button{padding:12px 22px 10px;border-radius:30px;font-weight:600;background:#c9283a;color:#fff}
+.go button:hover{background:#ad1e2f}
+.go button+button{background:none;box-shadow:inset 0 0 0 1.5px #fff3dfa0}.go button+button:hover{background:#fff3df20}
+@media(max-width:640px),(max-aspect-ratio:4/5){
+  #one{right:20px;width:auto;top:72px;bottom:22px;translate:none}
+  h1{font-size:clamp(40px,12vw,78px)}
+  #one p{margin-top:8px}
+  #read{position:absolute;margin:0;min-height:0;left:0;right:0;bottom:0;text-align:center}
+  #read strong{font-size:27px}
+  .go{justify-content:center;margin-top:8px;gap:8px}.go button{padding:12px 16px 10px;font-size:16px}
+}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A bronze singing bowl with the twelve months around its rim. Drag around the rim to move through the year."></canvas>
+<div class="over">
+  <div class="bar"><b lang="ne">पात्रो</b><span id="today"></span></div>
+  <div id="one">
+    <h1>One turn is one year</h1>
+    <p>Rub the rim of the singing bowl. It sings, and the water takes the colour of each month.</p>
+    <div id="read" aria-live="polite"><strong id="what"></strong><span id="when"></span>
+      <div class="go"><button id="hit">Strike the bowl</button><button id="mute" aria-pressed="false">Turn sound off</button></div></div>
+  </div>
+</div>
+<script type="module" src="bowl.js"></script>
+</body>
+</html>

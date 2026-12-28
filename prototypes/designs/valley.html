@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patro, the Valley</title>
+<meta name="claude:search" content="An opening screen for Patro, a Nepali calendar. A 3D hillside of rice terraces below the Himalaya changes through the twelve months of 2083. Dragging moves the year: fields flood in Asar, turn green in the monsoon, gold in Kartik and yellow with mustard in winter.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+html,body{height:100%;overflow:hidden}
+body{background:#bcd8e6;color:#10352c;font:600 18px/1.5 Matangi,Mukta,system-ui,sans-serif;touch-action:none}
+canvas{touch-action:none;cursor:ew-resize}canvas:active{cursor:ew-resize}
+.bar{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:16px max(20px,5vw)}
+.bar b{font:700 30px/1.4 Matangi,sans-serif}
+#one{position:absolute;left:max(20px,5vw);top:clamp(76px,11vh,112px);width:min(56vw,860px)}
+h1{font:600 clamp(40px,5vw,82px)/1.02 Matangi,sans-serif;letter-spacing:-.04em;text-wrap:balance}
+#read{position:absolute;left:max(14px,5vw);bottom:90px;display:flex;align-items:center;gap:14px 28px;max-width:min(90vw,680px);padding:14px 22px;border-radius:14px;background:#fff;box-shadow:0 6px 28px #0f2a2038}
+#read strong{display:block;font:600 24px/1.25 Matangi,sans-serif;letter-spacing:-.02em}
+#read span{display:block;font-size:16px;line-height:1.4;text-wrap:pretty}
+#path{position:absolute;inset:auto max(14px,5vw) 18px;color:#fff;pointer-events:auto;touch-action:none;cursor:ew-resize}
+#months{display:flex;font-size:14px;font-weight:600;text-shadow:0 1px 5px #0f2a20cc,0 0 2px #0f2a20aa}
+#months span{text-align:center;overflow:hidden}
+#strip{position:relative;height:14px;border-radius:7px;margin-top:6px;box-shadow:0 0 0 2px #ffffffd0}
+#dot{position:absolute;top:50%;left:0;width:30px;height:30px;margin:-15px;border-radius:50%;background:#cf2433;border:4px solid #fff;box-shadow:0 2px 8px #0f2a2080;padding:0}
+#go{flex:none;padding:12px 18px 11px;border-radius:9px;font-weight:600;font-size:16px;background:#c4243a;color:#fff}
+#go:hover{background:#a5182a}#go[hidden]{display:none}
+@media(max-width:640px),(max-aspect-ratio:4/5){
+  #one{right:20px;width:auto;top:70px}
+  h1{font-size:clamp(38px,11.6vw,76px)}
+  #read{left:14px;right:14px;max-width:none;justify-content:space-between;padding:12px 14px 12px 16px;gap:14px}
+  #read strong{font-size:20px}#read span{font-size:15px}
+  #months span{font-size:12px}
+}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A hillside of rice terraces below the Himalaya. Drag sideways to move through the year."></canvas>
+<div class="over">
+  <div class="bar"><b lang="ne">पात्रो</b><span id="today"></span></div>
+  <div id="one"><h1>One valley, twelve months</h1></div>
+  <div id="read"><div aria-live="polite"><strong id="what"></strong><span id="note"></span></div><button id="go">Go to today</button></div>
+  <div id="path"><div id="months" aria-hidden="true"></div><div id="strip"><button id="dot" role="slider" aria-label="Month of the year" aria-valuemin="1" aria-valuemax="365"></button></div></div>
+</div>
+<script type="module" src="valley.js"></script>
+</body>
+</html>

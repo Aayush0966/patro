@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patro hero designs</title>
+<meta name="claude:search" content="Six interactive 3D opening screens for Patro, a Nepali calendar, with buttons to switch between them: a spinning gold wheel of months, a walk through twelve gates, a Moon dragged through its nights, 365 prayer flags below the Himalaya, a terraced valley that changes with the seasons, and a bronze singing bowl whose rim is the year.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:Mukta;font-weight:600;src:url(shared/fonts/mukta-latin-600-normal.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;height:100dvh;background:#fff;color:#1c1420;font:600 16px/1 Mukta,system-ui,sans-serif}
+nav{flex:none;display:flex;justify-content:center;gap:4px;padding:4px 8px}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:22px;padding:2px 18px 0;height:44px;cursor:pointer;white-space:nowrap}
+button:hover{background:#f3eef2}
+button[aria-pressed=true]{background:#1c1420;color:#fff}
+button:focus-visible{outline:3px solid #c4243a;outline-offset:-1px}
+iframe{flex:1;width:100%;border:0;display:block}
+@media(max-width:560px){nav{padding:4px;gap:0}button{flex:1 1 auto;padding:2px 4px 0;font-size:15px}}
+</style>
+</head>
+<body>
+<nav aria-label="Designs">
+  <button data-d="wheel">Wheel</button><button data-d="gates">Gates</button><button data-d="moon">Moon</button><button data-d="flags">Flags</button><button data-d="valley">Valley</button><button data-d="bowl">Bowl</button>
+</nav>
+<script>
+{
+  const tint = { wheel: '#f2d3cd', gates: '#2a1f5c', moon: '#17184a', flags: '#7fb0de', valley: '#bcd8e6', bowl: '#0f5257' }, buttons = document.querySelectorAll('button');
+  let shown = '';
+  const show = () => {
+    const d = tint[location.hash.slice(1)] ? location.hash.slice(1) : 'flags';
+    if (d === shown) return;
+    shown = d;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.d === d));
+    // a fresh frame each time, so only one 3D scene is ever running
+    document.querySelector('iframe')?.remove();
+    const f = document.createElement('iframe');
+    f.title = [...buttons].find((b) => b.dataset.d === d).textContent; f.style.background = tint[d]; f.src = d + '.html';
+    document.body.append(f);
+    f.onload = () => { if (navigator.userActivation?.isActive) f.focus(); }; // arrow keys work straight away
+  };
+  buttons.forEach((b) => { b.onclick = () => { location.hash = b.dataset.d; show(); }; });
+  addEventListener('hashchange', show);
+  show();
+}
+</script>
+</body>
+</html>

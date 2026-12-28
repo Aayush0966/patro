@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patro, the Wheel</title>
+<meta name="claude:search" content="An opening screen for Patro, a Nepali calendar. A gold and enamel drum, like a prayer wheel, carries the twelve months of 2083 and spins when dragged. Each panel is a working month with its days and festivals. Scrolling moves close to a panel, then opens the drum to show the Sun inside.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+body{height:380vh;background:#f2d3cd;color:var(--ink,#3a1030);font:400 18px/1.5 Mukta,system-ui,sans-serif}
+.bar{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:18px max(20px,5vw)}
+.bar b{font:400 32px/1.4 Yatra,Mukta,sans-serif}
+h1,h2{font:400 clamp(34px,5vw,82px)/1.02 Yatra,Mukta,sans-serif;letter-spacing:-.035em;word-spacing:-.06em;text-wrap:balance}
+.part p{font-size:clamp(17px,1.35vw,20px);max-width:34ch;margin-top:16px;text-wrap:pretty}
+#one{left:max(20px,5vw);bottom:clamp(28px,6vh,64px);width:min(31vw,470px)}
+#read{right:max(20px,5vw);bottom:clamp(28px,6vh,64px);width:min(27vw,340px);text-align:right}
+#read strong{display:block;font:400 clamp(34px,3.6vw,58px)/1.1 Yatra,Mukta,sans-serif;letter-spacing:-.03em}
+#read span{display:block}
+#read button{margin-top:16px;padding:12px 24px 10px;border-radius:26px;font-weight:600;background:#c4243a;color:#fff}
+#read button:hover{background:#a81c30}
+#two,#three{left:max(20px,5vw);top:50%;translate:0 -50%;width:min(38vw,560px)}
+#two h2 span{display:block}#today{transition:opacity .3s}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;font-weight:600}
+.key span::before{content:"";display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:9px;vertical-align:-3px;background:radial-gradient(circle at 35% 30%,#ff8a70,#c81e2c 60%);box-shadow:0 0 0 2px #e3b04b}
+.key span+span::before{background:#e3b04b}
+@media(max-width:640px),(max-aspect-ratio:4/5){
+  #one{top:80px;bottom:auto;right:20px;width:auto}
+  h1,h2{font-size:clamp(36px,10.6vw,60px)}
+  .part p{margin-top:8px;max-width:38ch}
+  #read{left:20px;right:20px;bottom:22px;width:auto;text-align:center}
+  #read button{margin-top:8px}#fest{display:none!important}#read strong{font-size:36px}
+  #two,#three{top:80px;translate:none;width:auto;right:20px}
+  .key{margin-top:12px}
+}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A gold and enamel drum with the twelve Nepali months. Drag sideways to spin it."></canvas>
+<div class="over">
+  <div class="bar"><b lang="ne">पात्रो</b><span id="today"></span></div>
+  <div class="part on" id="one">
+    <h1>Spin the Nepali year</h1>
+    <p>Twelve months on one wheel. Drag it, and stop wherever you like.</p>
+  </div>
+  <div class="part on" id="read" aria-live="polite"><strong id="name"></strong><span id="span"></span><span id="fest"></span><button id="now">Back to today</button></div>
+  <div class="part" id="two">
+    <h2><span id="big"></span></h2>
+    <p id="about"></p>
+    <div class="key"><span>Festival</span><span id="tkey">Today</span></div>
+  </div>
+  <div class="part" id="three">
+    <h2>The Sun turns the wheel</h2>
+    <p>It spends one month in each of the twelve signs of the sky. In summer it moves slowly, so Asar has 32 days. In winter it hurries, so Magh has only 29.</p>
+  </div>
+</div>
+<script type="module" src="wheel.js"></script>
+</body>
+</html>
