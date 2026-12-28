@@ -1,4 +1,4 @@
-# Project: Patro
+# Project: Sambat
 
 ## The idea in one line
 
@@ -144,7 +144,7 @@ Explicitly **not** planned: news, radio, horoscope/rashifal, kundali, forex/gold
 
 ## Open questions
 
-- Name/domain: project name is Patro (repo: Aayush0966/patro); custom domain still to decide before launch.
+- Name/domain: project name is Sambat (repo: Aayush0966/sambat); custom domain: sambat.lowkeybuilds.dev.
 - How far back/forward to support conversion (e.g. BS 1970–2100) based on reliable tables.
 - Festival list completeness vs launch speed: ship the major year first, deepen regional coverage after.
 - Whether V2 reminders need push notifications (app/PWA) or email/iCal is enough.

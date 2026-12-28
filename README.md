@@ -1,4 +1,4 @@
-# Patro
+# Sambat
 
 A free Nepali calendar. Seasonal colours and photographs of Nepal. No ads, no news, no account.
 

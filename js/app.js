@@ -130,9 +130,9 @@ function paint(s) {
 
 function render() {
   const s = page==="festivals"?SEASONS[6]:page==="learn"?SEASONS[4]:season(active()), { m } = selected, held = document.activeElement?.closest('#bar,#main,#source') ? document.activeElement.dataset.go : null; paint(s);
-  root.lang = ne ? 'ne' : 'en'; document.title = `${w('Patro', 'पात्रो')} · ${month(active(), english)} ${year(active(), english)}`;
-  $('#bar').innerHTML = `<div class="brand">${icon('logo')}Patro</div><nav>${links()}</nav><div class="tools">${switcher(english, 'system')}${btn('lang', w('नेपाली', 'English'), 'lang')}${btn('add', `${icon('plus')}<span>${w('Add event', 'कार्यक्रम')}</span>`, 'create', `aria-label="${w('Add event', 'कार्यक्रम')}"`)}</div>`;
-  if(page!=='calendar') document.title='Patro · '+$('nav [aria-current]').textContent;
+  root.lang = ne ? 'ne' : 'en'; document.title = `${w('Sambat', 'पात्रो')} · ${month(active(), english)} ${year(active(), english)}`;
+  $('#bar').innerHTML = `<div class="brand">${icon('logo')}Sambat</div><nav>${links()}</nav><div class="tools">${switcher(english, 'system')}${btn('lang', w('नेपाली', 'English'), 'lang')}${btn('add', `${icon('plus')}<span>${w('Add event', 'कार्यक्रम')}</span>`, 'create', `aria-label="${w('Add event', 'कार्यक्रम')}"`)}</div>`;
+  if(page!=='calendar') document.title='Sambat · '+$('nav [aria-current]').textContent;
   $('#main').innerHTML = page==='calendar' ? journal() : page==='festivals' ? directory() : explain({w,n,month,monthLengths,disc,at,bs,ad});
   if(page==='learn'){
     const field=$('#convert'), result=$('#converted');
@@ -151,7 +151,7 @@ function render() {
 
 // ---- Pop-ups
 function popup(head, html, kind = '') {
-  modal.className = kind; modal.innerHTML = `<div class="mhead"><span class="brand">${icon('logo')}Patro</span>${round('close', w('Close', 'बन्द गर्नुहोस्'), 'close')}</div><h2>${head}</h2>${html}`;
+  modal.className = kind; modal.innerHTML = `<div class="mhead"><span class="brand">${icon('logo')}Sambat</span>${round('close', w('Close', 'बन्द गर्नुहोस्'), 'close')}</div><h2>${head}</h2>${html}`;
   if (!modal.open) modal.showModal(); modal.scrollTop = 0;
 }
 function gallery(c) {
