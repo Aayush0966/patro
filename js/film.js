@@ -1,7 +1,4 @@
 // Patro festival films — the film engine.
-// Recovered from the Claude Code session "Patro landing page hero design"
-// (https://claude.ai/code/cse_01W84Q5YLNgKUp85isvuV2Ht), 2026-12-28.
-// This file existed only in the Claude cloud working directory (uncommitted).
 // Plays a festival film: directed shots with real 3D objects. The film moves
 // by itself, and stops when the viewer does something.
 // A film is { sets, shots }. A set builds one scene. A shot is
@@ -9,12 +6,8 @@
 // Import the play function, and a film opens in a full-screen dialog.
 // The viewer is free to look around while it plays.
 //
-// NOTE: this engine imports the festival scripts from ./films/${id}.js
-// (each must export { sets, shots }) and the set builders from
-// ./sets/${name}.js. Those were NEVER written in the session — they do not
-// exist yet. See RECOVERY.md for what is still missing.
 import * as T from './vendor/three.js';
-import { clamp, ease, ready } from './props.js';
+import { clamp, ease } from './props.js';
 import { STORIES } from './stories.js';
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.pow(0.001, dt * k));
 const glyph = (d, fill) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="${d}"/></svg>`;
@@ -25,70 +18,308 @@ function sounds() {
   const ring = (f, v = 0.16, len = 4.5) => { if (!c || !api.live) return; const t = c.currentTime; for (const [m, g, l] of [[1, 0.5, len], [2.76, 0.25, len * 0.6], [5.4, 0.12, len * 0.3]]) { const o = c.createOscillator(), a = c.createGain(); o.frequency.value = f * m; o.type = 'sine'; a.gain.setValueAtTime(v * g, t); a.gain.exponentialRampToValueAtTime(0.0001, t + l); o.connect(a).connect(out); o.start(t); o.stop(t + l); } };
   const drum = (v = 0.5) => { if (!c || !api.live) return; const t = c.currentTime, o = c.createOscillator(), a = c.createGain(); o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(50, t + 0.15); a.gain.setValueAtTime(v, t); a.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.connect(a).connect(out); o.start(t); o.stop(t + 0.4); };
   const api = { live: false, toggle() { on(); c.resume(); api.live = !api.live; out.gain.linearRampToValueAtTime(api.live ? 0.5 : 0, c.currentTime + 0.5); } };
-  return { ring, drum, ...api };
+  return Object.assign(api, { ring, drum, dispose: () => c?.close() });
 }
 // ---- Light for a set: one warm key with shadows, a cool fill, a rim from behind ----
 export function lights(scene, { key = '#ffdcae', power = 3, at = [4, 7, 5], look = [0, 0.6, 0], fill = '#8a9cff', fillPower = 0.8, rim = '#ffdcae', rimPower = 1.2 } = {}) {
-  const k = new T.DirectionalLight(key, power); k.position.set(...at); k.target.position.set(...look); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); k.shadow.camera.left = k.shadow.camera.bottom = -8; k.shadow.camera.right = k.shadow.camera.top = 8; k.shadow.camera.far = 30; scene.add(k, k.target);
+  const k = new T.DirectionalLight(key, power); k.position.set(...at); k.target.position.set(...look); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); k.shadow.normalBias = .012; k.shadow.bias = -.00025; k.shadow.camera.left = k.shadow.camera.bottom = -8; k.shadow.camera.right = k.shadow.camera.top = 8; k.shadow.camera.far = 30; scene.add(k, k.target);
   const f = new T.DirectionalLight(fill, fillPower); f.position.set(-5, 3, 4); scene.add(f);
   const r = new T.DirectionalLight(rim, rimPower); r.position.set(0, 4, -6); scene.add(r);
 }
 export function play(id, { ne, dates, leave }) {
+  const { bs } = dates, sound = sounds(), camera = new T.PerspectiveCamera(43, 1, .025, 360);
   const story = STORIES[id], w = (t) => t[+ne], say = (en, np) => (ne ? np : en), num = (x) => (ne ? String(x).replace(/[0-9]/g, (d) => '०१२३४५६७८९'[d]) : String(x));
   const box = document.createElement('dialog'); box.className = 'film'; box.setAttribute('aria-label', w(story.name));
+  box.style.setProperty('--night', story.night);
+  box.style.setProperty('--light', story.light);
+  box.style.setProperty('--still', 'url(../assets/stories/' + story.cover + '.webp)');
   box.innerHTML = `<canvas aria-hidden="true"></canvas><div class="veil" aria-hidden="true"></div><div class="topline"><b>Patro</b><span>${w(story.name)}</span><button type="button" class="circle" data-t="close" aria-label="${say('Close', 'बन्द गर्नुहोस्')}">${ICON.close}</button></div>
   <div class="title on"><small>${say('A short film', 'छोटो फिल्म')}</small><h1>${w(story.name)}</h1><p>${w(story.line)}</p><button type="button" data-t="begin">${say('Watch the film', 'फिल्म हेर्नुहोस्')}</button></div>
   <div class="caption" aria-live="polite"><div class="kicker"></div><p></p><div class="note"></div></div>
   <div class="player"><button type="button" class="circle" data-t="play" aria-label="${say('Play or pause', 'रोक्नुहोस् वा चलाउनुहोस्')}"></button><div class="reel"></div><button type="button" class="circle" data-t="sound" aria-label="${say('Sound on or off', 'आवाज')}">${ICON.sound}</button></div>
-  <div class="finish"><h2>${say(`${story.name[0]} in 2083`, `२०८३ को ${story.name[1]}`)}</h2><p>${bs(...story.from)} – ${bs(...story.to)}</p><p>${say('The festival is in the calendar. Open it there, or watch another film.', 'यो चाड पात्रोमा छ। त्यहीँ खोल्नुहोस्, वा अर्को फिल्म हेर्नुहोस्।')}</p><button type="button" data-t="open">${say('Open in the calendar', 'पात्रोमा खोल्नुहोस्')}</button><button type="button" data-t="again">${say('Watch again', 'फेरि हेर्नुहोस्')}</button></div>
-  <div class="hint"></div>`;
+  <div class="finish"><h2>${say(`${story.name[0]} in 2083`, `२०८३ को ${story.name[1]}`)}</h2><p>${bs(...story.from)} – ${bs(...story.to)}</p><p>${say('Find the festival on the calendar or watch again.', 'पात्रोमा चाड हेर्नुहोस् वा फेरि फिल्म हेर्नुहोस्।')}</p><button type="button" data-t="open">${say('Open in the calendar', 'पात्रोमा खोल्नुहोस्')}</button><button type="button" data-t="again">${say('Watch again', 'फेरि हेर्नुहोस्')}</button></div>
+  <button type="button" class="hint" data-t="act"></button><div class="targets"></div>`;
   document.body.append(box); box.showModal(); document.documentElement.classList.add('intale');
   const $ = (s) => box.querySelector(s), canvas = $('canvas'), cap = $('.caption'), hint = $('.hint'), spots = $('.reel'), playBtn = $('[data-t=play]');
-  let gone = false, raf = 0, renderer = null, composer = null; const quit = (to) => { if (gone) return; gone = true; box.close(); document.documentElement.classList.remove('intale'); leave?.(to); };
-  document.addEventListener('patro:leave', out); box.addEventListener('cancel', (e) => { e.preventDefault(); quit(); });
-  const small = Math.min(innerWidth, innerHeight) < 600, time = { value: 0 }, hand = new T.Vector2(), lean = new T.Vector2();
-  const film = { time, small, still, camera, sound, w, num, say, sets: {}, shake: 0, note(t) { const n = $('.note'); n.textContent = t; n.classList.add('on'); } };
-  let shots = [], script = null, i = -1, t = 0, going = false, begun = false, over = false, a = 0, amount = 0, held = false, done = {}, keep = false, veil = 0, W = 0, H = 0, ratio = Math.min(devicePixelRatio, 2), frames = 0, slow = 0, last = 0;
-  function size() { W = innerWidth; H = innerHeight; if (!renderer) return; renderer.setPixelRatio(ratio); renderer.setSize(W, H); composer.setSize(W, H); }
+  const targets = $('.targets'), start = $('[data-t=begin]'), audio = $('[data-t=sound]');
+  const film = {
+    story, time: { value: 0 }, small: Math.min(innerWidth, innerHeight) < 600,
+    still, camera, sound, w, num, say, sets: {}, tint: new T.Color('#ffe176'),
+  };
+  let renderer, composer, base, ao, air, raf, gone = false, version = 0;
+  let shots = [], chapters = [], i = -1, current, t = 0, going = false, over = false;
+  let held = false, wait = 0, amount = 0, progress = 0, grab, last, frames = 0, slow = 0;
+  let ratio = Math.min(devicePixelRatio, film.small ? 1.25 : 1.5);
+  const done = new Set(), hand = new T.Vector2(), lean = new T.Vector2();
+  const eye = new T.Vector3(), aim = new T.Vector3(), v = new T.Vector3();
+
+  function dispose(scene) {
+    scene?.traverse(o => {
+      o.geometry?.dispose();
+      if (o.isInstancedMesh) o.dispose();
+      o.shadow?.dispose();
+      if (!o.material) return;
+      for (const m of [o.material].flat()) {
+        for (const tex of Object.values(m)) if (tex?.isTexture) tex.dispose();
+        m.dispose();
+      }
+    });
+  }
+  function quit(to) {
+    if (gone) return;
+    gone = true;
+    cancelAnimationFrame(raf);
+    document.removeEventListener('patro:leave', out);
+    window.removeEventListener('resize', size);
+    sound.dispose();
+    Object.values(film.sets).forEach(s => dispose(s?.scene));
+    air?.dispose(); composer?.dispose(); renderer?.dispose();
+    box.close(); box.remove();
+    document.documentElement.classList.remove('intale');
+    leave?.(to);
+  }
+  const out = () => quit();
+  document.addEventListener('patro:leave', out);
+  box.addEventListener('cancel', e => { e.preventDefault(); quit(); });
+  window.addEventListener('resize', size);
+  function size() {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    if (!renderer) return;
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(innerWidth, innerHeight, false);
+    composer?.setSize(innerWidth, innerHeight);
+  }
+  function flat() {
+    box.classList.add('flat');
+    composer?.dispose(); renderer?.dispose();
+    composer = renderer = null;
+  }
   try {
     renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
-    renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.toneMapping = T.ACESFilmicToneMapping;
-    composer = new T.EffectComposer(renderer); const base = new T.RenderPass(room, camera), ao = new T.N8AOPostPass(room, camera, innerWidth, innerHeight); ao.configuration.aoRadius = 3; ao.configuration.distanceFalloff = 0.2; ao.configuration.halfRes = true; const bloom = new T.BloomEffect({ mipmapBlur: true, luminanceThreshold: 0.9, intensity: 0.9 }); const vig = new T.VignetteEffect({ offset: 0.2, darkness: 0.7 }); const noise = new T.NoiseEffect({ premultiply: true, blendFunction: 3 }); const aa = new T.SMAAEffect(); composer.addPass(base); composer.addPass(ao); composer.addPass(new T.EffectPass(camera, bloom, vig, noise, aa));
-  } catch { box.classList.add('flat'); box.style.setProperty('--still', `url(assets/stories/${id}.webp)`); }
-  const room = new T.Scene(), wall = (c, x, y, z, sx, sy) => { const m = new T.Mesh(new T.PlaneGeometry(sx, sy), new T.MeshStandardMaterial({ color: c, roughness: 0.9 })); m.position.set(x, y, z); room.add(m); return m; };
-  let base, ao, bloom; if (renderer) { const pm = new T.PMREMGenerator(renderer); film.air = pm.fromScene(new T.RoomEnvironment(), 0.04).texture; }
-  const need = async (name) => { const s = film.sets[name]; if (s?.scene) return s; if (s) return s.wait; const wait = (async () => { const mod = await import(`./sets/${name}.js`); const set = mod.default(film); film.sets[name] = set; })(); return wait; };
-  const complete = (s) => (s.do ? Array.from({ length: s.do.n ?? 1 }, () => true) : []);
-  async function to(k) { // start shot k, with everything earlier on this set already finished
-    const s = shots[k], keep = i >= 0 && shots[i].set === s.set && k === i + 1; if (!keep) veil = 1; i = k; t = 0; amount = 0; done = {};
-    if (!keep) { set.reset?.(); for (let j = 0; j < k; j++) if (shots[j].set === s.set) { const q = shots[j]; if (q.do) q.do.run?.(set, 1); } }
-    const set = await need(s.set); if (base) { base.mainScene = set.scene; if (ao) ao.scene = set.scene; } marks = []; spots.replaceChildren(...chapters.map((c, k2) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ch'; b.textContent = c.tag; b.addEventListener('click', () => jump(k2)); return b; }));
-    if (s.do) { const m = await need(s.set); }
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    size();
+    const room = new T.RoomEnvironment(), pm = new T.PMREMGenerator(renderer);
+    air = pm.fromScene(room, .04); film.air = air.texture; pm.dispose(); room.dispose();
+    composer = new T.EffectComposer(renderer);
+    base = new T.RenderPass(room, camera);
+    ao = new T.N8AOPostPass(room, camera, innerWidth, innerHeight);
+    ao.configuration.aoRadius = .24;
+    ao.configuration.distanceFalloff = .2;
+    ao.configuration.halfRes = true;
+    const bloom = new T.BloomEffect({ mipmapBlur: true, luminanceThreshold: .9, intensity: .9 });
+    const vig = new T.VignetteEffect({ offset: .2, darkness: .7 });
+    const noise = new T.NoiseEffect({ premultiply: true, blendFunction: 3 });
+    composer.addPass(base); composer.addPass(ao);
+    composer.addPass(new T.EffectPass(camera, bloom, vig, noise, new T.SMAAEffect()));
+    size();
+  } catch (error) { console.warn('Film stills', error); flat(); }
+  canvas.addEventListener('webglcontextlost', flat, { once: true });
+
+  const loading = new Map();
+  function need(name) {
+    if (!renderer || still) return null;
+    if (!loading.has(name)) {
+      loading.set(name, import('./sets/' + name + '.js').then(mod => mod.default(film)).then(set => {
+        if (gone) { dispose(set.scene); return null; }
+        film.sets[name] = set;
+        return set;
+      }).catch(error => { console.warn('Using still for ' + name, error); return null; }));
+    }
+    return loading.get(name);
   }
-  const tags = () => { const l = []; shots.forEach((s, k) => { const g = l.at(-1); if (g && g.tag === s.tag) g.to = k; else l.push({ tag: s.tag, from: k, to: k }); }); return l; };
-  function draw() { const s = shots[i]; cap.classList.remove('on'); setTimeout(() => { if (shots[i] !== s || gone) return; cap.querySelector('.kicker').textContent = w(s.say[0]); cap.querySelector('p').textContent = w(s.say[1]); cap.querySelector('.note').textContent = ''; cap.classList.add('on'); }, 500); }
-  function hit(m, auto) { const s = shots[i], set = film.sets[s.set]; if (!held || !set.scene || done[m]) return; done[m] = true; const p = m.p; set.do?.run?.(set, 1); }
-  const run = (on) => { going = on; playBtn.innerHTML = on ? ICON.pause : ICON.play; box.classList.toggle('playing', on); };
-  const finish = () => { over = true; run(false); box.classList.add('over'); cap.classList.remove('on'); sound.toggle?.(); };
-  const jump = (k) => { over = false; begun = true; box.classList.remove('over'); box.classList.add('inside'); to(k); };
-  box.addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; const [q, v] = [b.dataset.t, b.dataset.v]; if (q === 'begin') { begun = true; box.classList.add('inside'); box.classList.remove('on'); run(true); } else if (q === 'play') run(!going); else if (q === 'sound') sound.toggle(); else if (q === 'close') quit(); else if (q === 'open') quit(story); else if (q === 'again') jump(0); });
-  box.addEventListener('keydown', (e) => { if (!begun || e.target.closest('button') && e.key === ' ') return; if (e.key === 'ArrowRight') to(i + 1); if (e.key === 'ArrowLeft') to(i - 1); if (e.key === ' ') { e.preventDefault(); run(!going); } });
-  let grab = null; const near = (x, y, r = 74) => { let best = null, d = r; for (const m of marks) if (!done[m.m]) { const q = m.p; if (q.distanceTo(new T.Vector3(x, y, 0)) < d) { d = q.distanceTo(new T.Vector3(x, y, 0)); best = m; } } return best; };
-  canvas.addEventListener('pointerdown', (e) => { grab = { x: e.clientX, y: e.clientY, far: 0 }; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', (e) => { hand.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2); if (held) { const dx = e.clientX - grab.x, dy = e.clientY - grab.y; grab.far = Math.max(grab.far, Math.abs(dx) + Math.abs(dy)); } });
-  canvas.addEventListener('pointerup', (e) => { if (grab && grab.far < 9 && begun && !over) { if (held && !shots[i].do) to(i + 1); } });
-  const P = (c, f) => { f.fromArray(c); return f; }, q1 = new T.Vector3(), q2 = new T.Vector3();
-  function shoot(s, p, dt) { // where the camera is
-    const from = s.cam, into = s.to ?? s.cam, e = still ? 1 : ease(0, 1, p) * 0.75 + p * 0.25; P(from[0], q1); P(into[0], q2); camera.position.lerpVectors(q1, q2, e); P(from[1], q1); P(into[1], q2); camera.lookAt(q1.lerp(q2, e)); }
+  function run(on) {
+    going = on;
+    playBtn.innerHTML = on ? ICON.pause : ICON.play;
+    playBtn.setAttribute('aria-label', on ? say('Pause','रोक्नुहोस्') : say('Play','चलाउनुहोस्'));
+    box.classList.toggle('playing', on);
+  }
+  function toggleSound() {
+    sound.toggle();
+    audio.setAttribute('aria-pressed', sound.live);
+    if (sound.live) sound.ring(330);
+  }
+  function prompt() {
+    const action = shots[i]?.do;
+    hint.textContent = held ? w(action.hint) + (action.n ? ' · ' + num(done.size) + '/' + num(action.n) : '') : '';
+    if (!held) targets.replaceChildren();
+  }
+  function finish() {
+    over = true; held = false; prompt(); run(false);
+    box.classList.add('over');
+    if (sound.live) toggleSound();
+    $('[data-t=open]').focus();
+  }
+  async function to(k) {
+    if (!shots.length || gone) return;
+    if (k >= shots.length) { finish(); return; }
+    const token = ++version, next = shots[Math.max(0,k)];
+    const cut = current?.set !== next.set || over;
+    current = null; held = false; grab = null; prompt();
+    if (cut) box.classList.add('cut');
+    const set = await need(next.set);
+    if (token !== version || gone) return;
+    i = Math.max(0,k); current = next;
+    over = false; t = wait = 0; last = performance.now();
+    done.clear(); hand.set(0,0); lean.set(0,0);
+    const chapter = chapters.find(c => c.set === next.set);
+    const applied = shots.slice(chapter.from,i).find(q => q.do);
+    amount = progress = applied ? 1 : 0;
+    if (applied) for (let j=0; j<(applied.do.n || 1); j++) done.add(j);
+    if (set && renderer) {
+      base.mainScene = ao.scene = set.scene;
+      set.reset?.();
+      set.do.run(set, progress, done);
+    }
+    box.classList.toggle('stills', !set);
+    box.style.setProperty('--still', 'url(../assets/stories/' + chapter.art + '.webp)');
+    box.classList.remove('over','cut'); box.classList.add('inside');
+    cap.querySelector('.kicker').textContent = w(next.say[0]) + (next.day ? ' · '+bs(...next.day) : '');
+    cap.querySelector('p').textContent = w(next.say[1]);
+    cap.classList.add('on');
+    for (const [j,b] of [...spots.children].entries()) b.setAttribute('aria-current', chapters[j] === chapter);
+    if (cut) sound.ring(264 + chapter.from*11,.09);
+    const following = shots[chapter.end];
+    if (following) need(following.set);
+  }
+  function jump(k) {
+    run(true); to(k);
+    canvas.focus({preventScroll:true});
+  }
+  function hold() {
+    held = true; prompt();
+    const action = current.do;
+    if (!action.targets) return;
+    targets.replaceChildren(...Array.from({length:action.n}, (_,j) => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.setAttribute('aria-label',say('Light lamp ','दियो बाल्नुहोस् ')+num(j+1));
+      b.onclick = () => hit(j);
+      return b;
+    }));
+  }
+  function hit(j) {
+    if (!current || !held || done.has(j)) return;
+    if (!going) run(true);
+    const n = current.do.n || 1;
+    if (j == null) for (j=0;done.has(j);j++);
+    done.add(j); wait = 0; amount = done.size/n;
+    film.sets[current.set].do.hit?.(j);
+    sound.ring(300+j*38,.08,1.4);
+    held = amount < 1; prompt();
+  }
+  function shoot(s,p,dt) {
+    const e = ease(0,1,p)*.75+p*.25;
+    eye.fromArray(s.cam[0]).lerp(v.fromArray(s.to[0]),e);
+    aim.fromArray(s.cam[1]).lerp(v.fromArray(s.to[1]),e);
+    lean.lerp(hand,1-Math.exp(-6*dt));
+    const distance = eye.distanceTo(aim);
+    // Widen portrait shots, keeping the subject above the caption safe area.
+    eye.sub(aim).multiplyScalar(Math.max(1, Math.pow(1/camera.aspect,.65)));
+    eye.x += distance*.16*lean.x; eye.y += distance*.11*lean.y;
+    camera.position.copy(eye.add(aim));
+    aim.y -= distance*(camera.aspect < .8 ? .14 : .065);
+    camera.lookAt(aim); camera.updateMatrixWorld();
+    const marks = film.sets[s.set].do.targets;
+    [...targets.children].forEach((b,j)=>{
+      marks[j].getWorldPosition(v).project(camera);
+      b.hidden = done.has(j);
+      b.style.left = (1+v.x)*50+'%'; b.style.top = (1-v.y)*50+'%';
+    });
+  }
   function frame(now) {
-    raf = requestAnimationFrame(frame); const ms = Math.min(100, now - last || 16), dt = ms / 1000; last = now; const s = shots[i];
-    const stop = s.do ? (s.do.wait ?? 0.45) : 2; if (going) { const p = t / s.dur; if (p >= stop && amount < 0.999) { const m = near(hand.x, hand.y); if (m) hit(m); } }
-    a = still ? amount : damp(a, amount, s.do?.drag ? 7 : 5, dt); if (amount === 1 && a > 0.99) a = 1; const p = clamp(0, 1, a); if (s) s.run?.(film.sets[s.set], p, dt);
-    if (held) for (const m of marks) { if (done[m.m]) continue; const v = typeof m.p === 'function' ? m.p() : m.p; q1.copy(v).project(camera); }
-    composer.render(dt); if (begun) [...reel.children].forEach((b, k) => { const c = chapters[k]; let len = 0, at = 0; });
-    if (going && t >= s.dur) { if (i < shots.length - 1) to(i + 1); else finish(); }
-    frames++; if (ms > 34) slow++; if (frames === 60) { if (slow > 40 && ratio > 0.8 && !box.fixed) { ratio = Math.max(0.8, ratio * 0.75); size(); } frames = 0; slow = 0; }
+    if (gone) return;
+    raf = requestAnimationFrame(frame);
+    const ms = now-last || 16, dt = Math.min(.12,ms/1000);
+    last = now;
+    if (!current || over || document.hidden) return;
+    const s = current, set = film.sets[s.set];
+    if (going) {
+      film.time.value += dt;
+      if (held) {
+        wait += dt;
+        if (wait > (done.size ? 2.5 : 7)) hit();
+      } else {
+        t += dt;
+        if (renderer && set && s.do && !amount && t >= s.dur*s.do.wait) hold();
+      }
+      progress = damp(progress, amount, s.drag ? 1.3 : .62, dt);
+      if (amount-progress < .001) progress = amount;
+    }
+    const p = clamp(0,1,t/s.dur);
+    if (renderer && set) {
+      if (s.do) set.do.run(set,progress,done);
+      s.run?.(set,p,dt);
+      set.update(film.time.value,going ? dt : 0);
+      shoot(s,p,dt);
+      try { composer.render(dt); } catch (error) { console.warn(error); flat(); }
+      frames++; if (ms>34) slow++;
+      if (frames===60) {
+        if (slow>40 && ratio>.8) { ratio=Math.max(.8,ratio*.75); size(); }
+        frames=slow=0;
+      }
+    }
+    chapters.forEach((c,j)=>{
+      const part=clamp(0,1,(i+p-c.from)/(c.end-c.from));
+      spots.children[j].style.setProperty('--played',part*100+'%');
+    });
+    if (going && p===1) to(i+1);
   }
-  (async () => { script = (await import(`./films/${id}.js`)).default; shots = script.shots; chapters = tags(); film.sets = script.sets; raf = requestAnimationFrame(frame); })();
-  box.film = { film, jump: (k, at = 0, amt) => { jump(k); box.fixed = true; return (async () => { while (!film.sets[sh]) ; })(); } };
+  box.addEventListener('click', e => {
+    const key = e.target.closest('[data-t]')?.dataset.t;
+    if (key==='begin' || key==='again') jump(0);
+    if (key==='play') { run(!going); canvas.focus(); }
+    if (key==='sound') toggleSound();
+    if (key==='close') quit();
+    if (key==='open') quit('date');
+    if (key==='act') hit();
+  });
+  box.addEventListener('keydown', e => {
+    if (i<0 || over) return;
+    if (e.key==='ArrowRight' || e.key==='ArrowLeft') {
+      e.preventDefault(); to(i+(e.key==='ArrowRight'?1:-1));
+    } else if (!e.target.closest('button')) {
+      if (e.key===' ') { e.preventDefault(); run(!going); }
+      if (e.key==='Enter' && held) hit();
+    }
+  });
+  canvas.tabIndex=-1;
+  canvas.addEventListener('pointerdown',e=>{
+    if (!current || over) return;
+    grab={x:e.clientX,y:e.clientY,far:false};
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if (!grab) return;
+    const dx=e.clientX-grab.x, dy=e.clientY-grab.y;
+    if (Math.hypot(dx,dy)<12) return;
+    grab.far=true;
+    if (held && current.drag) {
+      hit(); grab.x=e.clientX; grab.y=e.clientY;
+    } else hand.set(clamp(-1,1,dx/200),clamp(-1,1,-dy/200));
+  });
+  canvas.addEventListener('pointerup',()=>{
+    if (grab && !grab.far && current && !over) {
+      if (!held) to(i+1);
+      else if (!current.do.targets) hit();
+    }
+    grab=null; hand.set(0,0);
+  });
+  canvas.addEventListener('pointercancel',()=>{grab=null;hand.set(0,0);});
+  start.disabled = true;
+  audio.setAttribute('aria-pressed','false');
+  import('./films/'+id+'.js').then(script=>{
+    if (gone) return;
+    shots=script.shots; film.sets={...script.sets};
+    chapters=story.chapters.map(c=>({...c,from:shots.findIndex(s=>s.set===c.scene),
+      end:shots.findLastIndex(s=>s.set===c.scene)+1,set:c.scene}));
+    for (const c of chapters) {
+      const b=document.createElement('button');
+      b.type='button'; b.className='ch'; b.textContent=w(c.tag);
+      b.onclick=()=>jump(c.from); spots.append(b);
+    }
+    need(shots[0].set);
+    start.disabled=false; start.focus();
+    raf=requestAnimationFrame(frame);
+  });
 }

@@ -94,7 +94,7 @@ ${btn('add', icon('plus') + (note ? w('Edit event', 'कार्यक्रम
 const taleDates = (s) => `${bs(...s.from)} – ${bs(...s.to)}`;
 const tale = (id) => { const s = STORIES[id]; return btn(`tale:${id}`, `<img src="assets/stories/${s.cover}-small.webp" alt="" loading="lazy"><span class="taletext"><b>${w(...s.name)}</b><span>${w(...s.line)}</span><small>${taleDates(s)}</small></span><i>${icon('next')}</i>`, 'tale'); };
 const tales = () => `<div class="tales">${Object.keys(STORIES).map(tale).join('')}</div>`;
-const stories = () => `<section class="inside"><h2>${w('Step inside the festivals', 'चाडपर्वभित्र पस्नुहोस्')}</h2><p>${w('Three stories in 3D. Scroll to travel through them.', 'तीन कथा, थ्रीडीमा। स्क्रोल गर्दै यात्रा गर्नुहोस्।')}</p>${tales()}</section>`;
+const stories = () => `<section class="inside"><h2>${w('Step inside the festivals', 'चाडपर्वभित्र पस्नुहोस्')}</h2><p>${w('Three short films in 3D. Take part as each story unfolds.', 'थ्रीडीमा तीन छोटा फिल्म। कथा हेर्दै चाडमा सहभागी हुनुहोस्।')}</p>${tales()}</section>`;
 
 // ---- Picture and colours of the month
 let scene = '';
@@ -147,7 +147,7 @@ function map(f) {
 function festival(i) {
   const f = events[i], s = STORIES[f.story];
   popup(title(f), `<div class="banner"><img src="assets/festivals/${f.id}.webp" alt=""></div><h3>${bs(f.m, f.d)} · ${ad(f.m, f.d, true)}</h3><div class="sub">${tithi(at(f.m, f.d), ne)}</div><p>${w(f.text, f.textNe)}</p>
-${s ? btn(`tale:${f.story}`, `<img src="assets/stories/${s.cover}-small.webp" alt=""><span><small>${w('3D story', 'थ्रीडी कथा')}</small><b>${w(`Step inside ${s.name[0]}`, `${s.name[1]}भित्र पस्नुहोस्`)}</b></span>${icon('next')}`, 'enter') : ''}
+${s ? btn(`tale:${f.story}`, `<img src="assets/stories/${s.cover}-small.webp" alt=""><span><small>${w('3D film', 'थ्रीडी फिल्म')}</small><b>${w(`Step inside ${s.name[0]}`, `${s.name[1]}भित्र पस्नुहोस्`)}</b></span>${icon('next')}`, 'enter') : ''}
 ${f.who ? `<div class="kicker">${w('Who celebrates', 'कसले मनाउँछ')}</div><p>${w(f.who, f.whoNe)}</p><div class="kicker">${w('Where', 'कहाँ')}</div><p>${w(f.where, f.whereNe)}</p>${map(f)}` : ''}
 <div class="step">${btn('guide', w('All festivals', 'सबै पर्व'))}${btn(`locate:${i}`, w('Show date', 'मिति हेर्नुहोस्'), 'create')}</div>`, 'story');
 }
@@ -166,8 +166,9 @@ function persist() {
 let open = null;
 async function enter(id) {
   modal.close(); if (open) return; open = id;
-  const { play } = await import('./story.js');
-  play(id, { ne, dates: { bs, ad, year }, leave: (to) => { open = null; if (STORIES[location.hash.slice(1)]) history.pushState(null, '', location.pathname + location.search); if (to === 'date') { [english, week] = [false, false]; selected = at(...STORIES[id].from); render(); } else if (to) tell(to); } });
+  const { play } = await import('./film.js');
+  if (open !== id) return;
+  play(id, { ne, dates: { bs, ad, year }, leave: (to) => { open = null; if (location.hash === `#${id}`) history.pushState(null, '', location.pathname + location.search); if (to === 'date') { [english, week] = [false, false]; selected = at(...STORIES[id].from); render(); window.scrollTo(0, 0); } else if (to) tell(to); } });
 }
 function tell(id) { if (location.hash !== `#${id}`) history.pushState(null, '', `#${id}`); enter(id); }
 
@@ -190,7 +191,7 @@ document.addEventListener('keydown', (e) => { // arrow keys walk through the day
   const to = DAYS[selected.x + step]; if (!to || to.x < FIRST.x) return; e.preventDefault(); selected = to; render(); $('.chosen')?.focus({ preventScroll: true });
 });
 function route() { // #poush, #july, #bs, #ad, #festivals, #dashain, #tihar, #holi
-  const h = location.hash.slice(1).toLowerCase(); if (open && open !== h) { document.dispatchEvent(new Event('patro:leave')); return; } modal.close();
+  const h = location.hash.slice(1).toLowerCase(); if (open && open !== h) { open = null; document.dispatchEvent(new Event('patro:leave')); } modal.close();
   const s = SEASONS.find((q) => q.slug === h || q.file === h);
   if (s) { english = s.id >= 12; week = false; if (s !== season(active())) selected = DAYS[Math.max(FIRST.x, group(s.id % 12)[0].x)]; }
   render(); if (h === 'bs' || h === 'ad') gallery(+(h === 'ad')); if (h === 'festivals') guide(); if (STORIES[h]) enter(h);
