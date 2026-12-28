@@ -1,0 +1,34 @@
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:Anek;src:url(fonts/anek.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC}
+:root{--ink:#131a33;--red:#d9213f;--ease:cubic-bezier(.22,1,.28,1);--pick:60px;font-family:Figtree,Anek,system-ui,sans-serif;font-size:16px;line-height:1.5;color:var(--ink);background:#fff}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;overflow:hidden}
+button,input,select{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+[lang=ne]{font-family:Anek,Figtree,sans-serif}
+h1,h2,h3{font-weight:700;letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
+:focus-visible{outline:3px solid #2b6bff;outline-offset:2px}h2:focus{outline:none}
+.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+#app{position:fixed;inset:0 0 var(--pick)}
+#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#pick{position:fixed;inset:auto 0 0;height:var(--pick);background:#fff;display:flex;justify-content:center;align-items:center;gap:4px;z-index:9;border-top:1px solid #e3e7f0}
+#pick button{height:44px;padding:0 20px;border-radius:22px;font-weight:600;transition:background .2s}
+#pick button:hover{background:#eef1f7}#pick [aria-pressed=true],#pick [aria-pressed=true]:hover{background:var(--ink);color:#fff}
+.round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;transition:background .2s,transform .2s}.round:active{transform:scale(.93)}
+.round:disabled{opacity:.35;cursor:default}
+/* the words of a day */
+.when{font-weight:500}.tithi{display:flex;align-items:center;gap:10px}
+.moon .dark{fill:#2c3557}.moon .lit{fill:#fff6d8}
+.words>*+*{margin-top:12px}.words h2{font-size:34px}.words h2+.when{margin-top:8px}.words h3{font-size:24px;padding-top:14px}.words .ne{font-size:19px;font-weight:500}.words .lead{font-size:19px;line-height:1.42;font-weight:500}.words .rule{padding-top:12px;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+.words .mine{margin-top:22px;display:grid;gap:12px}
+.own{display:flex;align-items:center;gap:14px;min-height:44px}.own span{flex:1}.own b,.own small{display:block}.own b{font-size:18px;line-height:1.25}.own small{font-size:14px}
+.text{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.add,.save{min-height:48px;padding:0 22px;border-radius:24px;background:var(--ink);color:#fff;font-weight:600;justify-self:start;transition:transform .2s,opacity .2s}.add:hover,.save:hover{opacity:.88}.add:active,.save:active{transform:scale(.97)}
+form{display:grid;gap:12px}label{font-weight:600}input[type=text],input[type=date],select{height:50px;border:1.5px solid #9aa5bd;border-radius:14px;background:#fff;color:var(--ink);padding:0 14px;width:100%}
+.every{display:flex;flex-wrap:wrap;gap:6px}.every input{position:absolute;opacity:0}.every span{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:color-mix(in srgb,currentColor 11%,transparent);font-weight:500;cursor:pointer}.every :checked+span{background:var(--ink);color:#fff}.every :focus-visible+span{outline:3px solid #2b6bff;outline-offset:2px}
+.row{display:flex;gap:18px;align-items:center}.quiet{font-size:14px}.error{font-weight:600}
+dialog{border:0;border-radius:28px;padding:28px;width:min(440px,calc(100vw - 24px));margin:auto;color:var(--ink);background:#fff}dialog::backdrop{background:rgba(14,22,46,.55)}
+dialog[open]{display:grid;gap:12px;animation:pop .35s var(--ease)}dialog header{display:flex;justify-content:space-between;align-items:center}dialog h2{font-size:28px}.three{display:grid;grid-template-columns:1fr 1.35fr .8fr;gap:8px}.answer{font-size:19px;font-weight:600;line-height:1.35;padding:8px 0}
+dialog .round{background:#eef1f7}
+@keyframes pop{from{transform:translateY(16px) scale(.97);opacity:0}}
+@media(max-width:700px){#pick button{padding:0 18px}.words h2{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
