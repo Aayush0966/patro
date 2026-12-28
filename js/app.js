@@ -47,7 +47,6 @@ const icon = (id) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" st
 const btn = (go, label, cl = '', attr = '') => `<button type="button" class="${cl}" data-go="${go}" ${attr}>${label}</button>`;
 const round = (go, label, ico, off = false) => btn(go, icon(ico), 'circle', `aria-label="${label}" ${off ? 'disabled' : ''}`);
 const thumb = f => `<i class="thumb">${icon(f.icon)}</i>`;
-const photo = s => ['phewa','pokhara','pokhara','pokhara','annapurna','phewa','kathmandu','annapurna','annapurna','phewa','kathmandu','phewa'][(s.id + (s.id>=12?9:0))%12];
 const links = () => [['calendar','./',w('Calendar','पात्रो')],['festivals','festivals.html',w('Festivals','चाडपर्व')],['learn','how-it-works.html',w('How it works','पात्रो बुझौँ')]].map(([id,url,label])=>`<a href="${url}" ${page===id?'aria-current="page"':''}>${label}</a>`).join('');
 
 function disc({ t, waning }) { // the Moon, drawn from the tithi. Not an astronomical reading.
@@ -75,7 +74,7 @@ function cell(i) {
   if (!week && (english ? v.a : v.m) !== active()) return btn(`day:${i}`, main, 'other', `aria-label="${label}"`);
   const text = f ? list.map(title).join(', ') : note ? esc(note) : '', span = spans.find(([a, b]) => i >= a && i <= b), now = v === today();
   const cl = ['day', v === selected && 'chosen', now && 'todaymark', f && 'fest', !f && note && 'personal', span && 'span', span && (i === span[0] || v.dow === 0) && 'from', span && (i === span[1] || v.dow === 6) && 'to'].filter(Boolean).join(' ');
-  return btn(`day:${i}`, `${f ? `<span class="pic"></span>` : ''}<span class="pair"><strong>${main}</strong><small>${n(english ? v.d : v.g)}</small></span>${f ? `<span class="tag"><span>${title(f)}</span></span>` : note ? `<span class="tag">${icon('star')}<span>${esc(note)}</span></span>` : v.t % 15 === 0 ? `<span class="lune">${disc(v)}</span>` : ''}${f && note ? `<span class="mine">${icon('star')}</span>` : ''}`,
+  return btn(`day:${i}`, `${f ? `<span class="pic"><img src="assets/festivals/small/${f.id}.webp" alt=""></span>` : ''}<span class="pair"><strong>${main}</strong><small>${n(english ? v.d : v.g)}</small></span>${f ? `<span class="tag"><span>${title(f)}</span></span>` : note ? `<span class="tag">${icon('star')}<span>${esc(note)}</span></span>` : v.t % 15 === 0 ? `<span class="lune">${disc(v)}</span>` : ''}${f && note ? `<span class="mine">${icon('star')}</span>` : ''}`,
     cl, `aria-pressed="${v === selected}" aria-label="${label}${text ? `. ${esc(text)}` : ''}"`);
 }
 function cells() {
@@ -105,9 +104,11 @@ const features = [
   ['laxmi-puja','lamps'],
 ];
 function directory() {
-  const cards = features.map(([id,file],j)=>{
-    const f=FESTIVALS.find(f=>f.id===id);
-    return btn('fest:'+events.indexOf(f), `<img src="assets/photos/${file}.webp" alt=""><span><small>${bs(f.m,f.d)} · ${ad(f.m,f.d)}</small><b>${j===1?w('Dashain','दशैँ'):j===2?w('Tihar','तिहार'):title(f)}</b></span>${icon('next')}`, 'feature');
+  const cards = features.map(([id,file])=>{
+    const f = FESTIVALS.find(f => f.id === id), story = STORIES[f.story];
+    const label = story ? w(...story.name) : title(f);
+    const date = story ? festivalRange(story) : `${bs(f.m,f.d)} · ${ad(f.m,f.d)}`;
+    return btn(`${story ? 'overview' : 'fest'}:${events.indexOf(f)}`, `<img src="assets/photos/${file}.webp" alt=""><span><small>${date}</small><b>${label}</b></span>${icon('next')}`, 'feature');
   }).join('');
   return `<header class="intro"><div class="season">${w('Nepal · 2083 BS','नेपाल · २०८३ साल')}</div><h1>${w('Festivals','चाडपर्व')}</h1><p>${w('Discover how Nepal celebrates, from the first day of Baisakh to the last days of Chaitra.','वैशाखदेखि चैतसम्म नेपालमा मनाइने पर्व र तिनका परम्परा बुझौँ।')}</p></header>
     <div class="features">${cards}</div><section class="paper"><div class="directory"><h2>${w('The festival calendar','चाडपर्वको पात्रो')}</h2>
@@ -124,8 +125,8 @@ function paint(s) {
   const [night, light, base, fg, tone, tint] = s.colors, vars = { night, light, base, fg, tone, tint, btnInk: parseInt(base.slice(1, 3), 16) < 128 ? night : '#ffffff' };
   for (const [k, v] of Object.entries(vars)) document.body.style.setProperty(`--${k}`, v);
   $('meta[name=theme-color]').content = night;
-  const name = page==='festivals'?'jatra':page==='learn'?'annapurna':photo(s);
-  art.innerHTML=`<img src="assets/photos/${name}.webp" alt="" fetchpriority="high">`;
+  const name = page==='festivals'?'jatra':page==='learn'?'annapurna':s.photo;
+  art.innerHTML=`<img src="assets/photos/${name}.webp" alt="" fetchpriority="high" ${page==="calendar" ? `style="object-position:50% ${s.focus}%"` : ""}>`;
 }
 
 function render() {
@@ -155,16 +156,25 @@ function popup(head, html, kind = '') {
   if (!modal.open) modal.showModal(); modal.scrollTop = 0;
 }
 function gallery(c) {
-  popup(w('All months', 'सबै महिना'), `<div class="gallerybar">${switcher(c, 'gallery')}<b>${year(0, c)}</b></div><div class="tiles">${SEASONS.slice(c * 12, c * 12 + 12).map((s) => { const [night, light, base, fg, tone, tint] = s.colors; return btn(`pick:${s.id}`, `<img src="assets/photos/${photo(s)}.webp" alt=""><strong>${w(s.en, s.ne)}</strong><span>${w(...({annapurna:["Annapurna","अन्नपूर्ण"],pokhara:["Pokhara","पोखरा"],phewa:["Phewa Lake","फेवा ताल"],kathmandu:["Kathmandu","काठमाडौँ"]}[photo(s)]))}</span><div>${[night, light, tone, tint].map((k) => `<i style="background:${k}"></i>`).join('')}</div>`, 'tile', `style="background:${base};color:${fg}" aria-pressed="${s === season(active())}"`); }).join('')}</div>`);
+  popup(w('All months', 'सबै महिना'), `<div class="gallerybar">${switcher(c, 'gallery')}<b>${year(0, c)}</b></div><div class="tiles">${SEASONS.slice(c * 12, c * 12 + 12).map((s) => { const [night, light, base, fg, tone, tint] = s.colors; return btn(`pick:${s.id}`, `<img src="assets/photos/${s.photo}.webp" alt="" loading="lazy" style="object-position:50% ${s.focus}%"><strong>${w(s.en, s.ne)}</strong><span>${w(s.name,s.nameNe)}</span><div>${[night, light, tone, tint].map((k) => `<i style="background:${k}"></i>`).join('')}</div>`, 'tile', `style="background:${base};color:${fg}" aria-pressed="${s === season(active())}"`); }).join('')}</div>`);
 }
 function map(f) {
   const all = Object.keys(DISTRICTS), lit = districts(f.on, all), name = (s) => (ne ? SPOTS[s] ?? s.split(', ').map((q) => SPOTS[q] ?? q).join(', ') : s);
   return `<div class="map"><svg viewBox="0 0 727 424" role="img" aria-label="${w('Map of Nepal.', 'नेपालको नक्सा।')} ${esc(w(f.where, f.whereNe))}">${all.map((d) => `<path d="${DISTRICTS[d]}"${lit.includes(d) || f.also?.includes(d) ? ' class="lit"' : ''}/>`).join('')}</svg>${f.spots.map(([s, lon, lat, side]) => { const [x, y] = place(lon, lat); return `<span class="spot ${side ?? (x > 400 ? 'left' : '')}" aria-hidden="true" style="left:${(x / 7.27).toFixed(1)}%;top:${(y / 4.24).toFixed(1)}%"><i></i><b>${name(s)}</b></span>`; }).join('')}</div>`;
 }
-function festival(i) {
+const festivalRange = story => `${bs(...story.from)} – ${bs(...story.to)} · ${ad(...story.from)} – ${ad(...story.to)}`;
+function festival(i, overview = false) {
   const f = events[i], story=STORIES[f.story];
   const chapters=story ? `<details class="chapters"><summary>${w('The story of '+story.name[0],story.name[1]+'को कथा')}</summary>${story.chapters.map(c=>`<h3>${w(...c.tag)}</h3><p>${w(...c.text)}</p>`).join('')}</details>` : '';
-  popup(title(f), `<h3>${bs(f.m, f.d)} · ${ad(f.m, f.d, true)}</h3><div class="sub">${tithi(at(f.m, f.d), ne)}</div><p>${w(f.text, f.textNe)}</p>
+  const scope = ['dashain','tihar'].includes(f.story) ? `<div class="kicker">${w('Celebrated across Nepal', 'नेपालभर मनाइने पर्व')}</div>` : '';
+  if (overview) {
+    const days = FESTIVALS.filter(day => day.story === f.story);
+    popup(w(...story.name), `${scope}<h3>${festivalRange(story)}</h3><p>${w(...story.line)}</p>
+      ${chapters}<p>${w(f.where, f.whereNe)}</p>${map(f)}
+      <div class="kicker">${w('Festival days','पर्वका दिनहरू')}</div>${days.map(line).join('')}`, 'story');
+    return;
+  }
+  popup(title(f), `${scope}<h3>${bs(f.m, f.d)} · ${ad(f.m, f.d, true)}</h3><div class="sub">${tithi(at(f.m, f.d), ne)}</div><p>${w(f.text, f.textNe)}</p>
 ${chapters}
 ${f.who ? `<div class="kicker">${w('Who celebrates', 'कसले मनाउँछ')}</div><p>${w(f.who, f.whoNe)}</p><div class="kicker">${w('Where', 'कहाँ')}</div><p>${w(f.where, f.whereNe)}</p>${map(f)}` : ''}
 <div class="step">${btn('guide', w('All festivals', 'सबै पर्व'))}${btn(`locate:${i}`, w('Show date', 'मिति हेर्नुहोस्'), 'create')}</div>`, 'story');
@@ -182,7 +192,7 @@ function persist() {
 
 // ---- What each button does
 const ACTIONS = {
-  gallery: (i) => gallery(i), learn: i => location.assign('how-it-works.html'+(i===2?'#moon':'')), guide:()=>{modal.close(); if(page!=='festivals')location.assign('festivals.html');}, add, close: () => modal.close(), fest: (i) => festival(i),
+  gallery: (i) => gallery(i), learn: i => location.assign('how-it-works.html'+(i===2?'#moon':'')), guide:()=>{modal.close(); if(page!=='festivals')location.assign('festivals.html');}, add, close: () => modal.close(), fest: (i) => festival(i), overview: (i) => festival(i, true),
   pick: (i) => { english = i >= 12; week = false; selected = DAYS[Math.max(FIRST.x, group(i % 12)[0].x)]; modal.close(); render(); window.scrollTo({ top: 0 }); },
   system: (i) => { english = !!i; render(); }, lang: () => { ne = !ne; render(); }, month: () => { week = false; render(); }, week: () => { week = true; render(); },
   today: () => { selected = today() ?? selected; render(); }, prev: () => { selected = target(-1) ?? selected; render(); }, next: () => { selected = target(1) ?? selected; render(); },
