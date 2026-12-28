@@ -7,7 +7,7 @@ A free Nepali calendar. Seasonal colours and photographs of Nepal. No ads, no ne
 - **Month, week and year.** The year view opens a month picker.
 - **Festivals.** Click a day to read what a festival is, why it is kept, what people do, who celebrates it, where (on a map), and how its date is set.
 - **Tithi and Moon.** Every day shows its lunar day and the Moon of that night.
-- **Your own events.** Add, edit and delete them. They stay in your browser and are never sent anywhere.
+- **Your own events.** Plan several events per day, with optional times, categories and notes. Open All events to search past and upcoming plans. Events and preferences stay in localStorage on this browser and site. Clearing site data removes them. Existing single-day notes from the same origin are imported on first save.
 - **How it works.** Compare dates, learn about solar months and lunar festivals, and look up a Gregorian date.
 
 The calendar covers 1 January 2026 to 13 April 2027, which is all of 2026 and all of 2083 BS.
