@@ -49,13 +49,7 @@ a{color:inherit;text-underline-offset:4px}
 .event:hover b{color:var(--accent)}.note{max-width:100%;overflow-wrap:anywhere;justify-content:flex-start;margin-top:12px;color:var(--accent);text-align:left}
 .reading h2{font-size:clamp(4rem,6vw,7rem);letter-spacing:-.08em;margin:12px 0}
 .reading .articon{background:#fff}.reading .event{gap:18px}
-dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);width:min(460px,92vw);border-radius:24px;max-height:85svh;padding:28px;box-shadow:0 30px 100px #06112540}
-dialog::backdrop{background:#030d2282;backdrop-filter:blur(9px)}
-dialog .brand{font-size:1.2rem}dialog .brand svg{width:25px}
-dialog h2{font-size:2.7rem;margin:20px 0}
-dialog p{line-height:1.65;color:var(--muted);margin:16px 0}
-dialog .kicker{margin-top:24px;color:var(--accent)}
-dialog .event{border-bottom:1px solid var(--line)}.step{gap:14px;justify-content:space-between;margin-top:20px}
+.step{gap:14px;justify-content:space-between;margin-top:20px}
 .step button{padding:11px 16px;border-radius:26px;font-weight:550;font-size:.92rem}
 input{display:block;margin-top:20px;background:transparent;border:1px solid var(--line);border-radius:10px;padding:12px;width:100%}.fine{font-size:.875rem;margin-bottom:0}
 .illustration,.visual{background:var(--wash);border-radius:16px;display:flex;align-items:center;justify-content:center;gap:14px;color:var(--accent);margin:10px 0 24px;min-height:140px}
@@ -64,7 +58,7 @@ input{display:block;margin-top:20px;background:transparent;border:1px solid var(
 .v1{flex-direction:row;gap:22px;text-align:center}.v1 b{display:block}
 .phase{display:flex;gap:11px;margin-bottom:12px}.phase i{display:block;width:32px;height:32px;border-radius:50%;border:1px solid var(--accent);box-shadow:inset -9px 0 var(--accent)}.phase i:nth-child(2){box-shadow:inset -16px 0 var(--accent)}.phase i:nth-child(3){background:var(--accent)}.phase i:nth-child(4){box-shadow:inset 16px 0 var(--accent)}.phase i:last-child{box-shadow:inset 9px 0 var(--accent)}
 :lang(ne) .kicker,:lang(ne) h1,:lang(ne) h2,:lang(ne) .pair strong{letter-spacing:0;line-height:1.35}
-@media(prefers-reduced-motion:no-preference){.selection,.chosen,.visual,dialog[open]{animation:arrive .32s ease-out} @keyframes arrive{from{opacity:.32}to{opacity:1}}}
+@media(prefers-reduced-motion:no-preference){.selection,.chosen,.visual{animation:arrive .32s ease-out} @keyframes arrive{from{opacity:.32}to{opacity:1}}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(min-width:1550px){.frame{width:89%}}
 @media(max-width:1140px){
@@ -88,7 +82,7 @@ input{display:block;margin-top:20px;background:transparent;border:1px solid var(
 .day.chosen:before{inset:1px 2px;border-radius:12px}
 .week{font-size:.79rem;padding-bottom:10px}
 .pager{gap:3px}.today{padding:0 11px;height:34px;font-size:.85rem}.circle{width:34px;height:34px}footer{flex-wrap:wrap;gap:6px;margin-top:18px;font-size:.76rem}
-dialog{padding:21px}.step button{font-size:.875rem;padding:10px}
+.step button{font-size:.875rem;padding:10px}
 }
 @media(max-width:355px){.tools{gap:6px}}
 .bloom .brand{font-size:1.75rem}
@@ -104,7 +98,7 @@ dialog{padding:21px}.step button{font-size:.875rem;padding:10px}
 .modes button{font-size:.89rem;color:var(--muted);padding:6px 20px;border-radius:30px}
 .modes [aria-pressed=true]{background:#1e404d;color:#f4ffff;box-shadow:inset 0 0 0 1px #b5faff18}
 .bloom{--bg:#230f18;--ink:#fffbf3;--muted:#edd2d9;--line:#ffe4ed3d;--panel:#371623;--accent:#ffc2c5;--contrast:#501120;--wash:#f694ac1a}
-.bloom #art{background:linear-gradient(#260519a3,transparent 46%,transparent 63%,var(--bg) 100%);height:clamp(470px,39vw,750px);position:absolute;inset:0 0 auto;z-index:-1}
+.bloom #art{height:clamp(470px,39vw,750px);position:absolute;inset:0 0 auto;z-index:-1}
 .bloom .frame{width:min(88%,1320px)}
 .bloom #bar .brand svg{color:#fff1e7}
 .bloom #bar nav a{color:#fff7f1}
@@ -159,7 +153,7 @@ dialog{padding:21px}.step button{font-size:.875rem;padding:10px}
 .bloom .tag{bottom:4px}
 .bloom .frame{width:91%}
 .modes{padding:3px}.modes button{padding:5px 12px;font-size:.83rem}
-.bloom #art{top:0;height:370px;background-image:linear-gradient(180deg,#220a19d1,transparent 61%,transparent 78%,var(--bg) 99%);background-size:100% 100%,140% 100%;background-position:center}
+.bloom #art{top:0;height:370px}
 .spring{height:196px;padding-bottom:24px}
 .season{font-size:.75rem}
 .spring h1{font-size:clamp(3.4rem,13.5vw,5rem)}
@@ -186,9 +180,8 @@ dialog{padding:21px}.step button{font-size:.875rem;padding:10px}
 }
 body.bloom{--bg:var(--night);--accent:var(--light);--muted:color-mix(in srgb,var(--light),white 55%);--contrast:var(--night);--panel:color-mix(in srgb,var(--night),var(--light) 8%);--wash:color-mix(in srgb,var(--light) 10%,transparent);transition:background-color .45s}
 .bloom .frame{padding-bottom:32px}
-.bloom #art{overflow:hidden;background:linear-gradient(120deg,var(--night),var(--tone))}
-.bloom #art img,.bloom #art:after{position:absolute;inset:0;width:100%;height:100%}
-.bloom #art:after{content:'';background:linear-gradient(#040812aa,#08081327 38%,transparent 62%,var(--night) 100%),radial-gradient(ellipse 32% 44% at 50% 37%,#14091452,transparent)}
+.bloom #art{overflow:hidden;background:var(--night)}
+.bloom #art img{position:absolute;inset:0;width:100%;height:100%}
 .bloom #art i{z-index:1;background:linear-gradient(50deg,var(--tone),var(--light))}
 .bloom #bar{filter:drop-shadow(0 2px 6px #08132760)}
 .bloom #bar .create{color:var(--night);background:color-mix(in srgb,var(--light),white 78%)}
@@ -216,26 +209,17 @@ body.bloom{--bg:var(--night);--accent:var(--light);--muted:color-mix(in srgb,var
 footer button:hover{color:var(--light)}
 .visual.v1{display:grid;grid-template-columns:repeat(3,1fr);font-size:.82rem;gap:10px;padding:12px 5px}
 .visual.v1 b{font-size:1.35rem}
-dialog:has(.tiles){width:min(900px,94vw);max-height:92svh}
-dialog:has(.tiles) h2{display:inline-block}
-.gallerybar{display:flex;float:right;gap:20px;align-items:center;flex-direction:row-reverse;margin:20px 0}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;clear:both}
-.tile{display:flex;flex-direction:column;align-items:stretch;text-align:left;overflow:hidden;gap:0;min-width:0;border-radius:14px;position:relative;padding-bottom:13px}
-.tile img{width:100%;aspect-ratio:2.55;object-fit:cover;margin-bottom:9px}
-.tile strong{margin:0 12px;font-size:1.08rem}
-.tile span{font-size:.8rem;margin:2px 12px 0}
-.tile:is(:hover,[aria-pressed=true]){outline:2px solid var(--light);outline-offset:3px}
 html:lang(ne) :is(h1,h2,.kicker,.season){letter-spacing:0;line-height:1.32}
 html:lang(ne) .spring h1{font-size:clamp(3rem,6vw,7rem)}
 html:lang(ne) .journal h2{font-size:clamp(2rem,3vw,3.5rem)}
-@media(prefers-reduced-motion:no-preference){#art img{animation:arrive .5s ease-out}}
+
 @media(max-width:1060px){
  .tools{gap:14px}#bar nav{gap:18px}
  .segments button{padding:6px 10px}
  .bloom #bar .create span{display:none}
  .bloom #bar .create{padding:10px}
 }
-@media(max-width:800px){.tiles{grid-template-columns:repeat(3,1fr)}.tools{gap:9px}}
+@media(max-width:800px){.tools{gap:9px}}
 @media(max-width:720px){
  .bloom #bar .create{padding:8px}
  .bloom .spring h1{font-size:min(10.7vw,4rem)}
@@ -243,10 +227,6 @@ html:lang(ne) .journal h2{font-size:clamp(2rem,3vw,3.5rem)}
  .bloom .journal aside h2{font-size:2.6rem}
  .modes button{padding:7px 9px}.modes{font-size:.8rem}
  .weeklist button{padding:10px 4px;font-size:.8rem}
- .tiles{grid-template-columns:repeat(2,1fr);gap:12px}
- .tile strong{font-size:.95rem}.tile span{font-size:.76rem}
- .gallerybar{gap:10px;font-size:.87rem}
- dialog:has(.tiles) h2{font-size:1.9rem}
  #source span{order:3;width:100%;font-size:.72rem}
 }
 @media(max-width:440px){
@@ -257,7 +237,6 @@ html:lang(ne) .journal h2{font-size:clamp(2rem,3vw,3.5rem)}
  .bloom .day .pair{gap:3px}
  .bloom .day .pair strong{font-size:1rem}
  .bloom .day .pair small{font-size:.68rem}
- .gallerybar b{display:none}
 }
 @media(max-width:365px){
  .bloom .pager .circle{width:29px}
@@ -265,8 +244,6 @@ html:lang(ne) .journal h2{font-size:clamp(2rem,3vw,3.5rem)}
  .modes button{padding-inline:4px}.modes{font-size:.755rem}
  .tools{gap:6px}.bloom #bar .brand{font-size:1.25rem}
 }
-dialog .mhead{position:sticky;top:-28px;z-index:2;background:var(--panel);padding:10px 0;margin-top:-10px}
-@media(max-width:720px){dialog .mhead{top:-21px}}
 
 /* ---- Colours melt from one month to the next */
 @property --night{syntax:'<color>';inherits:true;initial-value:#230f18}
@@ -276,8 +253,6 @@ dialog .mhead{position:sticky;top:-28px;z-index:2;background:var(--panel);paddin
 @property --tone{syntax:'<color>';inherits:true;initial-value:#b62048}
 @property --tint{syntax:'<color>';inherits:true;initial-value:#ffdbdc}
 body.bloom{transition:--night .42s,--light .42s}
-@media(prefers-reduced-motion:no-preference){#art img+img{animation:reveal .42s ease-out}}
-@keyframes reveal{from{opacity:0}to{opacity:1}}
 
 /* ---- Festival days: a small painting in the calendar */
 .journal .day,.journal .other{min-height:clamp(74px,9.8vh,108px)}
@@ -310,11 +285,10 @@ body.bloom{transition:--night .42s,--light .42s}
 .journal aside .event .thumb{width:64px;height:54px;border-radius:13px}
 
 /* ---- A festival's own page */
-dialog.story{width:min(560px,94vw)}
 .map{position:relative;margin:6px 0 10px}
 .map svg{display:block;width:100%;height:auto;overflow:visible}
-.map path{fill:color-mix(in srgb,var(--light) 17%,transparent);stroke:var(--panel);stroke-width:1.2;stroke-linejoin:round}
-.map .lit{fill:var(--light)}
+.map path{fill:color-mix(in srgb,var(--accent) 18%,var(--panel));stroke:var(--panel);stroke-width:1.2;stroke-linejoin:round}
+.map .lit{fill:var(--accent)}
 .spot{position:absolute;display:flex;align-items:center;gap:5px;transform:translate(-6px,-50%);white-space:nowrap}
 .spot i{width:12px;height:12px;border-radius:50%;background:var(--panel);border:3px solid var(--ink)}
 .spot b{font-size:.78rem;line-height:1.1;font-weight:600;background:var(--ink);color:var(--panel);padding:5px 9px;border-radius:20px}
@@ -334,27 +308,23 @@ dialog.story{width:min(560px,94vw)}
  .spot b{font-size:.7rem;padding:4px 7px}
 }
 
-/* Each calendar print is 1536 × 336. Keep the entire height in view,
-   including low details such as boats, lamps and reflections. */
-.almanac #bar{padding-bottom:0;filter:none}
-.almanac #bar .brand svg{color:var(--light)}
+/* The header and month share a single uninterrupted illustration. */
+.almanac{--bar-height:72px;--print-height:max(260px,21.875vw);--letter-shadow:0 1px 3px #08101ed9,0 2px 10px #07122585}
+.almanac #art{height:var(--print-height)}
+.almanac #bar{height:var(--bar-height);background:transparent;filter:none}
+.almanac #bar :is(.brand,nav a,.lang){color:white;text-shadow:var(--letter-shadow)}
+.almanac #bar .brand svg{color:inherit;filter:drop-shadow(0 1px 3px #07122599)}
 .almanac #bar .create{background:var(--light)}
-.almanac #bar nav a:not([aria-current],:hover){color:var(--muted)}
-.almanac .landscape{position:relative;isolation:isolate;--print-height:clamp(215px,21.875vw,420px)}
-.almanac #art{
-  width:min(100%,1920px);height:var(--print-height);margin-inline:auto;
-  background:var(--night)
-}
-.almanac #art:after{
-  background:linear-gradient(90deg,color-mix(in srgb,var(--night) 65%,transparent),transparent 68%)
-}
+.almanac #bar nav [aria-current]:after{background:currentColor;box-shadow:0 1px 3px #07122580}
+.almanac #bar nav a:hover{text-decoration:underline;text-underline-offset:6px}
+.almanac #bar .segments{background:color-mix(in srgb,var(--night) 55%,transparent)}
 .almanac .spring{
-  height:var(--print-height);align-items:flex-start;text-align:left;
-  text-shadow:0 2px 10px #0005;padding:0 0 14px
+  height:calc(var(--print-height) - var(--bar-height));align-items:flex-start;
+  text-align:left;padding:0 0 16px
 }
+.almanac .spring :is(.season,h1 button,.range){text-shadow:var(--letter-shadow);color:white}
 .almanac .spring .season{
-  color:var(--light);font-weight:600;letter-spacing:.02em;
-  font-size:clamp(.92rem,1.15vw,1.15rem);text-transform:none
+  font-weight:600;letter-spacing:.02em;font-size:clamp(.92rem,1.15vw,1.15rem);text-transform:none
 }
 .almanac .spring h1{font-size:clamp(4rem,7vw,8.25rem);margin:4px 0 0}
 .almanac .spring h1 button{white-space:nowrap;line-height:inherit;text-align:left}
@@ -364,27 +334,25 @@ dialog.story{width:min(560px,94vw)}
 .almanac .modes{background:var(--wash);border:0}
 .almanac .modes [aria-pressed=true]{color:var(--contrast);background:var(--tone)}
 .almanac .kicker{letter-spacing:.05em;text-transform:none;font-size:.88rem}
-.almanac .journal aside{background:color-mix(in srgb,var(--base) 28%,var(--tint))}
+.almanac .journal aside{background:linear-gradient(165deg,color-mix(in srgb,var(--base) 52%,var(--tint)),color-mix(in srgb,var(--base) 28%,var(--tint)))}
+.almanac .journal .selection h2{margin-block:6px;overflow-wrap:anywhere}
+.almanac .journal .selection p{color:var(--muted)}
+.almanac .journal .lunarstrip{border-radius:0}
+.almanac .journal .lunarstrip:hover{color:var(--accent)}
+.almanac .journal .festival-preview .thumb{width:58px;height:48px;border-radius:10px}
 .almanac .journal .day,.almanac .journal .other{min-height:clamp(74px,8.4vh,94px)}
 .almanac .journal .day.fest .tag{bottom:9px}
 .almanac .journal .day.fest .pair{transform:translateY(-12px)}
 .almanac .journal aside .kicker{gap:8px;flex-wrap:wrap}
 html:lang(ne) .almanac .spring h1{font-size:clamp(3.2rem,5.8vw,7rem);margin-top:12px}
 html:lang(ne) .almanac :is(.season,.kicker){letter-spacing:0}
-@media(min-width:1921px){
-  .almanac #art{mask-image:linear-gradient(90deg,transparent,black 12%,black 88%,transparent)}
-}
-@media(max-width:960px){
-  .almanac #art:after{background:linear-gradient(90deg,#080e19a6,transparent 72%)}
-}
 @media(max-width:720px){
-  .almanac #bar{row-gap:3px;padding-top:10px}
-  .almanac .landscape{--print-height:clamp(158px,42vw,205px)}
-  .almanac .spring{padding-bottom:6px}
+  .almanac{--bar-height:94px;--print-height:clamp(218px,51vw,254px)}
+  .almanac #bar{row-gap:0;padding-top:6px}
+  .almanac .spring{padding-bottom:8px}
   .almanac .spring h1{font-size:min(10.5vw,3.7rem)}
   html:lang(ne) .almanac .spring h1{font-size:min(9vw,3rem);margin-top:8px}
   .almanac .spring .range,.almanac .spring .season{font-size:clamp(.75rem,3.1vw,.9rem)}
-  .almanac #art:after{background:linear-gradient(90deg,#090e19cf,#090e1999 42%,transparent 77%)}
   .almanac .journal{margin-top:-6px;border-radius:16px}
   .almanac .journal .day,.almanac .journal .other{min-height:58px}
   .almanac .journal .day.fest .pair{transform:none}
@@ -395,4 +363,82 @@ html:lang(ne) .almanac :is(.season,.kicker){letter-spacing:0}
   .almanac .modes button{font-size:.76rem;padding-inline:5px}
   .almanac .pager .circle{width:30px}
   .almanac .journalbar .today{padding-inline:6px}
+}
+
+/* Shared paper, ink and controls for every overlay. */
+html{scrollbar-gutter:stable}
+html:has(dialog[open]){overflow:hidden}
+dialog{
+  --space:clamp(18px,3vw,30px);--panel:var(--base);--ink:var(--fg);
+  --accent:var(--tone);--contrast:var(--btnInk);
+  --muted:color-mix(in srgb,var(--ink) 76%,var(--panel));
+  --line:color-mix(in srgb,var(--ink) 16%,transparent);
+  --wash:color-mix(in srgb,var(--accent) 8%,transparent);
+  color:var(--ink);background:var(--panel);border:0;border-radius:22px;
+  width:min(500px,94vw);max-width:96vw;max-height:90dvh;padding:0;
+  overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+  box-shadow:0 24px 84px color-mix(in srgb,var(--night) 35%,transparent);
+  overflow-wrap:anywhere
+}
+dialog::backdrop{background:rgba(65,76,90,.14);backdrop-filter:blur(12px)}
+.mhead{
+  position:sticky;top:0;z-index:2;background:var(--panel);gap:16px;
+  padding:20px var(--space) 16px;border-bottom:1px solid var(--line)
+}
+.mhead h2{flex:1;min-width:0;font-size:clamp(2rem,4vw,2.75rem);text-wrap:balance}
+.mhead .circle{border:0;background:var(--wash);color:var(--accent)}
+.mhead .circle:hover{background:var(--accent);color:var(--contrast)}
+.panel-content{padding:22px var(--space) var(--space)}
+dialog p{line-height:1.65;color:var(--muted);margin:14px 0;text-wrap:pretty}
+dialog .kicker{margin:24px 0 6px;color:var(--accent);text-transform:none;letter-spacing:0;font-size:1rem}
+dialog .event{border-bottom:1px solid var(--line)}
+dialog .step{flex-wrap:wrap;gap:6px}
+dialog .step button{min-height:44px}
+dialog .step .create{padding-inline:22px}
+dialog .step button:not(.create):hover,dialog .event:hover{background:var(--wash)}
+dialog .panorama{display:block;width:100%;aspect-ratio:4;object-fit:cover;border-radius:14px}
+dialog.story{width:min(600px,94vw)}
+.story .panorama{margin-bottom:20px}
+.story .kicker+p{margin-top:0}
+.story .panel-content>h3{font-size:1.08rem;line-height:1.5;margin:0 0 4px}
+.story .chapters{margin:20px 0}
+.story .chapters h3{font-size:1.04rem;margin:16px 0 4px}
+.story .chapters p{margin-top:4px}
+.story .map{margin-block:24px}
+.story .step{padding-top:16px;border-top:1px solid var(--line)}
+dialog.gallery{width:min(960px,94vw)}
+.gallerybar{display:flex;gap:18px;align-items:center}
+.gallerybar b{font-weight:550;font-size:1.1rem;color:var(--muted)}
+.gallerybar .segments{background:var(--wash);border:0}
+.gallerybar [aria-pressed=true]{color:var(--contrast);background:var(--accent)}
+.gallerybar [aria-pressed=false]:hover{background:var(--wash)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 16px}
+.tile{
+  display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:0;
+  min-width:0;border-radius:13px;padding-bottom:12px;box-shadow:inset 0 0 0 1px var(--line)
+}
+.tile img{width:100%;aspect-ratio:2.7;object-fit:cover;border-radius:13px 13px 0 0;margin-bottom:10px}
+.tile strong{margin-inline:13px;font-size:1.08rem;font-weight:650}
+.tile span{font-size:.82rem;margin:3px 13px 0}
+.tile[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:3px}
+.tile:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+@media(hover:hover){
+  .tile:hover{box-shadow:0 6px 18px color-mix(in srgb,var(--night) 17%,transparent),inset 0 0 0 1px var(--line)}
+}
+@media(max-width:800px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){
+  dialog{border-radius:18px;max-height:92dvh}
+  .mhead{padding-block:14px;gap:10px}
+  .mhead .circle{width:38px;height:38px}
+  .panel-content{padding-top:16px}
+  .gallerybar b{display:none}
+  .gallery .mhead h2{font-size:1.75rem}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+  .tile strong{font-size:.94rem;margin-inline:10px}
+  .tile span{font-size:.76rem;margin-inline:10px}
+  .story .panorama{aspect-ratio:3}
+}
+@media(prefers-reduced-motion:no-preference){
+  dialog[open]{animation:open-panel .22s ease-out}
+  @keyframes open-panel{from{opacity:0;transform:translateY(8px)}}
 }

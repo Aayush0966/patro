@@ -60,7 +60,7 @@ const ICONS = {
 const icon = (id) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${id === 'logo' ? 1.9 : 1.55}" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[id]}"/></svg>`;
 const btn = (go, label, cl = '', attr = '') => `<button type="button" class="${cl}" data-go="${go}" ${attr}>${label}</button>`;
 const round = (go, label, ico, off = false) => btn(go, icon(ico), 'circle', `aria-label="${label}" ${off ? 'disabled' : ''}`);
-const thumb = f => `<i class="thumb">${icon(f.icon)}</i>`;
+const thumb = f => `<img class="thumb" src="assets/festivals/small/${f.id}.webp" loading="lazy" alt="">`;
 const links = () => [['calendar','./',w('Calendar','पात्रो')],['festivals','festivals.html',w('Festivals','चाडपर्व')],['learn','how-it-works.html',w('How it works','पात्रो बुझौँ')]].map(([id,url,label])=>`<a href="${url}" ${page===id?'aria-current="page"':''}>${label}</a>`).join('');
 
 function disc({ t, waning }) { // the Moon, drawn from the tithi. Not an astronomical reading.
@@ -112,7 +112,33 @@ ${planner(selected)}
 </div></aside></div>`;
 }
 
-let scene;
+let scene, pendingPrint;
+async function showPrint(art, s) {
+  const image = new Image();
+  pendingPrint = image;
+  image.alt = '';
+  image.fetchPriority = 'high';
+  image.style.objectPosition = `${s.focus}% center`;
+  image.src = `assets/months/${s.slug}.webp`;
+  try {
+    await image.decode();
+  } catch {
+    // Keep the visible print on a failed request and allow a later retry.
+    if (pendingPrint === image) scene = null;
+    return;
+  }
+  if (pendingPrint !== image) return;
+  art.append(image);
+  if (!image.previousElementSibling) return;
+  // Animate only this layer. Earlier fades may finish while another one starts.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    await image.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 360, easing: 'ease-in-out'
+    }).finished.catch(() => {});
+  }
+  while (image.previousElementSibling) image.previousElementSibling.remove();
+}
+
 const features = [
   ['indra-jatra','procession'],
   ['vijaya-dashami','jamara'],
@@ -140,26 +166,12 @@ function paint(s) {
   const [night, light, base, fg, tone, tint] = s.colors, vars = { night, light, base, fg, tone, tint, btnInk: parseInt(base.slice(1, 3), 16) < 128 ? night : '#ffffff' };
   for (const [k, v] of Object.entries(vars)) document.body.style.setProperty(`--${k}`, v);
   $('meta[name=theme-color]').content = night;
+  modal.toggleAttribute('data-dark', vars.btnInk === night);
   if (page !== 'calendar') {
     art.innerHTML = `<img src="assets/photos/${page === 'festivals' ? 'jatra' : 'annapurna'}.webp" alt="" fetchpriority="high">`;
     return;
   }
-  const image = new Image();
-  image.alt = '';
-  image.fetchPriority = 'high';
-  image.style.objectPosition = `${s.focus}% center`;
-  image.src = `assets/months/${s.slug}.webp`;
-  // Keep the previous print in place until the new one is ready.
-  image.decode().then(() => {
-    if (scene !== s.slug) return;
-    const previous = art.lastElementChild;
-    art.replaceChildren(...(previous ? [previous, image] : [image]));
-    if (previous) {
-      Promise.allSettled(image.getAnimations().map(a => a.finished)).then(() => previous.remove());
-    }
-  }).catch(() => {
-    if (scene === s.slug) art.replaceChildren();
-  });
+  showPrint(art, s);
 }
 
 function render() {
@@ -184,9 +196,14 @@ function render() {
 }
 
 // ---- Pop-ups
-function popup(head, html, kind = '') {
+function panorama(s) {
+  return `<img class="panorama" src="assets/months/small/${s.slug}.webp" alt="" style="object-position:${s.focus}% center">`;
+}
+function popup(head, html, kind = '', tools = '') {
   modal.setAttribute('aria-label', head);
-  modal.className = kind; modal.innerHTML = `<div class="mhead"><span class="brand">${icon('logo')}Sambat</span>${round('close', w('Close', 'बन्द गर्नुहोस्'), 'close')}</div><h2>${head}</h2>${html}`;
+  modal.className = kind;
+  modal.innerHTML = `<header class="mhead"><h2>${head}</h2>${tools}${round('close', w('Close', 'बन्द गर्नुहोस्'), 'close')}</header>
+    <div class="panel-content">${html}</div>`;
   if (!modal.open) modal.showModal(); modal.scrollTop = 0;
 }
 function gallery(c) {
@@ -196,7 +213,9 @@ function gallery(c) {
     return btn(`pick:${s.id}`, `${cover}<strong>${w(s.en, s.ne)}</strong><span>${w(s.name, s.nameNe)}</span>`,
       'tile', `style="background:${base};color:${fg}" aria-pressed="${s === season(active())}"`);
   });
-  popup(w('All months', 'सबै महिना'), `<div class="gallerybar">${switcher(c, 'gallery')}<b>${year(0, c)}</b></div><div class="tiles">${tiles.join('')}</div>`);
+  popup(w('All months', 'सबै महिना'), `<div class="tiles">${tiles.join('')}</div>`, 'gallery',
+    `<div class="gallerybar"><b>${year(0, c)}</b>${switcher(c, 'gallery')}</div>`);
+  modal.querySelector('.gallerybar [aria-pressed=true]').focus({ preventScroll: true });
 }
 function map(f) {
   const all = Object.keys(DISTRICTS), lit = districts(f.on, all), name = (s) => (ne ? SPOTS[s] ?? s.split(', ').map((q) => SPOTS[q] ?? q).join(', ') : s);
@@ -206,15 +225,16 @@ const festivalRange = story => `${bs(...story.from)} – ${bs(...story.to)} · $
 function festival(i, overview = false) {
   const f = events[i], story=STORIES[f.story];
   const chapters=story ? `<details class="chapters"><summary>${w('The story of '+story.name[0],story.name[1]+'को कथा')}</summary>${story.chapters.map(c=>`<h3>${w(...c.tag)}</h3><p>${w(...c.text)}</p>`).join('')}</details>` : '';
+  const print = panorama(season(f.m, false));
   const scope = ['dashain','tihar'].includes(f.story) ? `<div class="kicker">${w('Celebrated across Nepal', 'नेपालभर मनाइने पर्व')}</div>` : '';
   if (overview) {
     const days = FESTIVALS.filter(day => day.story === f.story);
-    popup(w(...story.name), `${scope}<h3>${festivalRange(story)}</h3><p>${w(...story.line)}</p>
+    popup(w(...story.name), `${print}${scope}<h3>${festivalRange(story)}</h3><p>${w(...story.line)}</p>
       ${chapters}<p>${w(f.where, f.whereNe)}</p>${map(f)}
       <div class="kicker">${w('Festival days','पर्वका दिनहरू')}</div>${days.map(line).join('')}`, 'story');
     return;
   }
-  popup(title(f), `${scope}<h3>${bs(f.m, f.d)} · ${ad(f.m, f.d, true)}</h3><div class="sub">${tithi(at(f.m, f.d), ne)}</div><p>${w(f.text, f.textNe)}</p>
+  popup(title(f), `${print}${scope}<h3>${bs(f.m, f.d)} · ${ad(f.m, f.d, true)}</h3><div class="sub">${tithi(at(f.m, f.d), ne)}</div><p>${w(f.text, f.textNe)}</p>
 ${chapters}
 ${f.who ? `<div class="kicker">${w('Who celebrates', 'कसले मनाउँछ')}</div><p>${w(f.who, f.whoNe)}</p><div class="kicker">${w('Where', 'कहाँ')}</div><p>${w(f.where, f.whereNe)}</p>${map(f)}` : ''}
 <div class="step">${btn('guide', w('All festivals', 'सबै पर्व'))}${btn(`locate:${i}`, w('Show date', 'मिति हेर्नुहोस्'), 'create')}</div>`, 'story');
@@ -261,7 +281,7 @@ function agenda() {
     $('#agenda-list').innerHTML = storageError ? unavailable() : matches.length ?
       section(w('Upcoming', 'आगामी'), matches.filter(item => item.date >= split)) +
       section(w('Past', 'बितेका'), matches.filter(item => item.date < split).reverse()) :
-      `<p>${query ? w('No matching events.', 'मिल्दो कार्यक्रम छैन।') : w('Your events will appear here.', 'तपाईंका कार्यक्रम यहाँ देखिनेछन्।')}</p>`;
+      `<div class="empty-plans">${query ? '' : panorama(season(active()))}<p>${query ? w('No matching events.', 'मिल्दो कार्यक्रम छैन।') : w('Your events will appear here.', 'तपाईंका कार्यक्रम यहाँ देखिनेछन्।')}</p></div>`;
   }
   input.oninput = update;
   update();
@@ -307,11 +327,25 @@ function editEvent(item) {
     $('.chosen')?.focus({ preventScroll: true });
   }
   if (item) modal.querySelector('[data-go="remove"]').onclick = () => {
-    if (confirm(w('Delete this event?', 'यो कार्यक्रम हटाउने हो?'))) commit(null);
+    const actions = modal.querySelector('.editor .step');
+    const prompt = document.createElement('div');
+    prompt.className = 'step confirm-delete';
+    prompt.innerHTML = `<strong>${w('Delete this event?', 'यो कार्यक्रम हटाउने हो?')}</strong>
+      <button type="button">${w('Cancel', 'रद्द गर्नुहोस्')}</button>
+      <button type="button" class="create">${w('Delete', 'हटाउनुहोस्')}</button>`;
+    actions.replaceWith(prompt);
+    const [cancel, remove] = prompt.querySelectorAll('button');
+    cancel.onclick = () => {
+      prompt.replaceWith(actions);
+      actions.querySelector('button').focus();
+    };
+    remove.onclick = () => commit(null);
+    cancel.focus();
   };
   entry.oninput = () => entry.setCustomValidity('');
   modal.querySelector('form').onsubmit = e => {
     e.preventDefault();
+    if (modal.querySelector('.confirm-delete')) return;
     if (!entry.value.trim()) {
       entry.setCustomValidity(w('Enter an event name.', 'कार्यक्रमको नाम लेख्नुहोस्।'));
       entry.reportValidity();

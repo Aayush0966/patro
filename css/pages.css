@@ -1,19 +1,15 @@
 #bar nav a{display:flex;align-items:center;text-decoration:none;white-space:nowrap}
 #bar nav a:focus-visible{outline:2px solid var(--light)}
 .bloom #art img{object-fit:cover;object-position:50% 47%}
-.bloom #art:after{
- background:radial-gradient(ellipse max(310px,35%) 42% at 50% 45%,#07091263,transparent),
- linear-gradient(#050614a6,#05061438 54%,var(--night))
-}
 .spring h1 button{text-shadow:0 2px 12px #08091970}
 .tile span{text-wrap:balance;overflow-wrap:anywhere}
 body[data-page] #art{height:clamp(540px,46vw,800px)}
 body[data-page=festivals] #art img{object-position:50% 57%}
-body[data-page] #art:after{background:linear-gradient(#10081677,#10081642 45%,var(--night)),linear-gradient(90deg,#0d0c1b80,transparent)}
+body[data-page] :is(#bar nav a,.brand,.intro,.lang){text-shadow:0 1px 3px #08101ed9,0 2px 10px #07122585}
 body[data-page] .tools .segments,body[data-page] .tools .create,body[data-page] footer button{display:none}
 body[data-page] .tools{justify-content:end}
 .pic{background:linear-gradient(135deg,color-mix(in srgb,var(--tone),var(--night) 35%),var(--night))}
-.thumb{display:grid;place-items:center;color:var(--accent)}
+
 .intro{padding:clamp(44px,7vw,110px) 0 clamp(36px,5vw,76px);text-shadow:0 2px 16px #0006}
 .intro h1{font-size:clamp(4rem,9vw,9rem);margin:12px 0}
 .intro p{max-width:44ch;text-wrap:balance;font-size:clamp(1rem,1.5vw,1.35rem);line-height:1.55}
@@ -92,4 +88,4 @@ summary{cursor:pointer;font-weight:600;padding:18px 0}
 .credits p{margin:20px 0}
 .credits a{color:var(--accent)}
 [data-page=learn] #art img{object-position:50% 36%}
-@media(max-width:540px){dialog.story h2{font-size:2rem;overflow-wrap:anywhere}.spot b{font-size:.6rem}}
+@media(max-width:540px){.spot b{font-size:.6rem}}
