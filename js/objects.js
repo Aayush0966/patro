@@ -67,7 +67,7 @@ function steam(g, at, size, tint = '#ffffff') {
 }
 const lampShape = () => once('diyo', () => { // a palm-sized clay lamp with a pinched lip
   const g = lathe([[0, 0], [0.5, 0.02], [0.82, 0.26], [1, 0.46], [0.93, 0.47], [0.72, 0.28], [0.4, 0.14], [0, 0.12]], 30), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getX(i), p.getZ(i)), k = Math.exp(-a * a * 7) * p.getY(i) * 2; p.setXYZ(i, p.getX(i) * (1 - k * 0.45), p.getY(i) + k * 0.05, p.getZ(i) * (1 + k * 0.36)); } g.computeVertexNormals(); return g; });
-function diyos(g, list, size = 0.11) { // [x, z, turn]
+export function diyos(g, list, size = 0.11) { // [x, z, turn]
   many(g, lampShape(), std('#b9572e', 0.85, 0, { side: T.DoubleSide }), list, ([x, z, a = 0, y = 0]) => [x, y, z, size, a]);
   many(g, new T.CircleGeometry(0.8, 18).rotateX(-Math.PI / 2), std('#6b3a08', 0.15, 0.2), list, ([x, z, a = 0, y = 0]) => [x, y + size * 0.33, z, size, a]);
   return flames(g, list.map(([x, z, a = 0, y = 0]) => [x + Math.sin(a) * size * 0.95, y + size * 0.42, z + Math.cos(a) * size * 0.95]), size * 2.1);

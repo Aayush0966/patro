@@ -3,44 +3,41 @@
 <head>
 <meta charset="utf-8">
 <title>Patro</title>
-<meta name="description" content="A free Nepali calendar. Walk through every festival of 2083 in 3D, and keep your own birthdays and events beside it.">
+<meta name="description" content="A free Nepali calendar made of prayer flags. Turn through the months, keep your own birthdays and events, and open any festival to see its story in 3D.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#5fa3d4">
+<meta name="theme-color" content="#1a4a80">
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
 <div id="veil" aria-hidden="true"></div>
-<div class="bar">
-  <a class="brand" href="#top" lang="ne">पात्रो</a>
-  <nav id="months" aria-label="Months"></nav>
-  <button id="toggle" type="button" aria-controls="calendar">Calendar</button>
-</div>
-<main>
-  <section id="top">
-    <div class="pin">
-      <div class="open">
-        <p id="today"></p>
-        <h1>A flag for every day</h1>
-        <p>Touch a flag to read its date. Scroll down to walk through the year, one festival at a time.</p>
-      </div>
-      <div class="soon"><strong id="what"></strong><span id="when"></span><button id="story-go" class="main" type="button">See its story</button></div>
-    </div>
-  </section>
-  <div id="story"></div>
-  <section id="end">
-    <div class="pin">
-      <div class="words">
-        <h2>Then it starts again</h2>
-        <p>30 Chaitra is the last flag of 2083. The next morning, 14 April 2027, is 1 Baisakh 2084, and the chariot in Bhaktapur starts to roll.</p>
-        <button id="again" class="main" type="button">Back to today</button>
-      </div>
-    </div>
-  </section>
+<header class="bar">
+  <a class="brand" id="home" href="#" lang="ne" aria-label="Patro, go to today">पात्रो</a>
+  <button id="now" type="button">Today</button>
+  <button id="whole" type="button" aria-pressed="false">Year</button>
+  <button id="seek" type="button" aria-haspopup="dialog">Find a date</button>
+</header>
+<main id="sky">
+  <div class="title">
+    <h1><span id="big" lang="ne"></span><span id="name"></span></h1>
+    <p id="span"></p>
+    <div class="steps"><button id="prev" type="button" aria-label="Previous month"></button><button id="next" type="button" aria-label="Next month"></button></div>
+  </div>
+  <div id="week" aria-hidden="true"></div>
+  <div id="days" role="grid"></div>
+  <div id="strings" role="list" aria-label="Months"></div>
+  <div class="soon" id="soon"></div>
+  <p id="hint"></p>
 </main>
-<aside id="calendar" aria-label="Your calendar"></aside>
-<dialog id="sheet" aria-label="Your calendar"><button id="close" type="button">Close</button></dialog>
-<span id="tag" aria-hidden="true"></span>
+<nav id="designs" aria-label="Calendar design">
+  <button type="button" data-to="flags">Flags</button>
+  <button type="button" data-to="hillside">Terraces</button>
+  <button type="button" data-to="moons">Moons</button>
+</nav>
+<div id="turn" hidden></div>
+<section id="panel" aria-label="The day" hidden></section>
+<dialog id="finder" aria-labelledby="finder-title"></dialog>
+<p id="say" role="status"></p>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
