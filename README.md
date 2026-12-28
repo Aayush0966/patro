@@ -1,6 +1,6 @@
 # Sambat
 
-A free Nepali calendar. Seasonal colours and photographs of Nepal. No ads, no news, no account.
+A free Nepali calendar. Seasonal colours and 24 panoramic illustrations of Nepal. No ads, no news, no account.
 
 - **Two calendars.** Switch between Bikram Sambat and the English calendar. The day you are on stays the same.
 - **Two languages.** Everything is in English and Nepali, the festival stories included.
@@ -28,5 +28,5 @@ Open /festivals.html for the searchable 2083 directory or /how-it-works.html for
 
 ## Credits
 
-The photographs and their licenses are listed in [Photo credits](credits.html).
+The photographs and their licenses are listed in [Art credits](credits.html).
 The district map is adapted from [nepal-geojson](https://github.com/Acesmndr/nepal-geojson) by Aashish Manandhar (MIT).

@@ -103,7 +103,7 @@ function journal() {
   const { m, d, dow, x } = selected, list = on(selected), k = active(), upcoming = list.length ? list : events.filter((f) => at(f.m, f.d).x > x).slice(0, 1);
   const modes = `<div class="modes">${btn('month', w('Month', 'महिना'), '', `aria-pressed="${!week}"`)}${btn('week', w('Week', 'हप्ता'), '', `aria-pressed="${week}"`)}${btn(`gallery:${+english}`, w('Year', 'वर्ष'))}</div>`;
   const pager = `<div class="pager">${round('prev', week ? w('Previous week', 'अघिल्लो हप्ता') : w('Previous month', 'अघिल्लो महिना'), 'prev', !target(-1))}${btn('today', w('Today', 'आज'), 'today', today() ? '' : 'disabled')}${round('next', week ? w('Next week', 'अर्को हप्ता') : w('Next month', 'अर्को महिना'), 'next', !target(1))}</div>`;
-  return `<div class="spring"><div class="season">${icon('flower')}${english ? w('Gregorian', 'इस्वी संवत्') : w('Bikram Sambat', 'विक्रम संवत्')}</div><h1>${btn(`gallery:${+english}`, `${month(k, english)} <em>${year(k, english)}</em>`)}</h1><div class="range">${range()}</div></div>
+  return `<div class="spring"><div class="season">${english ? w('Gregorian', 'इस्वी संवत्') : w('Bikram Sambat', 'विक्रम संवत्')}</div><h1>${btn(`gallery:${+english}`, `${month(k, english)} <em>${year(k, english)}</em>`)}</h1><div class="range">${range()}</div></div>
 <div class="journal"><div class="page"><div class="journalbar">${modes}${pager}</div>${cells()}${week ? weekList() : ''}</div>
 <aside><div class="selection" aria-live="polite"><div class="kicker">${selected === today() ? w('Today', 'आज') : w('Selected day', 'छानिएको दिन')}<span></span>${weekdays()[dow]}</div><h2>${dates(selected)[0]}</h2><p>${dates(selected)[1]}</p></div>
 ${btn('learn:2', `${disc(at(m, d))}<span><small>${w('Tithi', 'तिथि')}</small>${tithi(selected, ne)}</span>`, 'lunarstrip')}
@@ -140,8 +140,26 @@ function paint(s) {
   const [night, light, base, fg, tone, tint] = s.colors, vars = { night, light, base, fg, tone, tint, btnInk: parseInt(base.slice(1, 3), 16) < 128 ? night : '#ffffff' };
   for (const [k, v] of Object.entries(vars)) document.body.style.setProperty(`--${k}`, v);
   $('meta[name=theme-color]').content = night;
-  const name = page==='festivals'?'jatra':page==='learn'?'annapurna':s.photo;
-  art.innerHTML=`<img src="assets/photos/${name}.webp" alt="" fetchpriority="high" ${page==="calendar" ? `style="object-position:50% ${s.focus}%"` : ""}>`;
+  if (page !== 'calendar') {
+    art.innerHTML = `<img src="assets/photos/${page === 'festivals' ? 'jatra' : 'annapurna'}.webp" alt="" fetchpriority="high">`;
+    return;
+  }
+  const image = new Image();
+  image.alt = '';
+  image.fetchPriority = 'high';
+  image.style.objectPosition = `${s.focus}% center`;
+  image.src = `assets/months/${s.slug}.webp`;
+  // Keep the previous print in place until the new one is ready.
+  image.decode().then(() => {
+    if (scene !== s.slug) return;
+    const previous = art.lastElementChild;
+    art.replaceChildren(...(previous ? [previous, image] : [image]));
+    if (previous) {
+      Promise.allSettled(image.getAnimations().map(a => a.finished)).then(() => previous.remove());
+    }
+  }).catch(() => {
+    if (scene === s.slug) art.replaceChildren();
+  });
 }
 
 function render() {
@@ -160,7 +178,7 @@ function render() {
   }
   if(page==='festivals'){ $('#search').value=new URLSearchParams(location.search).get('q')||''; $('#search').oninput=filter; filter(); }
   $('#source').innerHTML = `${btn(`gallery:${+english}`, `${icon('grid')}${w('All months', 'सबै महिना')}`)}<span>${w('1 Jan 2026 – 13 Apr 2027', '१ जनवरी २०२६ – १३ अप्रिल २०२७')}</span><a target="_blank" rel="noopener" href="https://www.hamropatro.com/calendar/${m < 0 ? 2082 : 2083}/${(m + 12) % 12 + 1}">${w('Dates via Hamro Patro', 'स्रोत · हाम्रो पात्रो')}</a>`;
-  $('#source').insertAdjacentHTML('beforeend',`<a href="credits.html">${w('Photo credits','तस्बिर स्रोत')}</a>`);
+  $('#source').insertAdjacentHTML('beforeend',`<a href="credits.html">${w('Art credits','चित्र स्रोत')}</a>`);
   if (held) document.querySelector(`#bar [data-go="${held}"],#main [data-go="${held}"],#source [data-go="${held}"]`)?.focus({ preventScroll: true });
   try { localStorage.setItem('sambat-look', JSON.stringify({ ne, english })); } catch { /* no storage */ }
 }
@@ -172,7 +190,13 @@ function popup(head, html, kind = '') {
   if (!modal.open) modal.showModal(); modal.scrollTop = 0;
 }
 function gallery(c) {
-  popup(w('All months', 'सबै महिना'), `<div class="gallerybar">${switcher(c, 'gallery')}<b>${year(0, c)}</b></div><div class="tiles">${SEASONS.slice(c * 12, c * 12 + 12).map((s) => { const [night, light, base, fg, tone, tint] = s.colors; return btn(`pick:${s.id}`, `<img src="assets/photos/${s.photo}.webp" alt="" loading="lazy" style="object-position:50% ${s.focus}%"><strong>${w(s.en, s.ne)}</strong><span>${w(s.name,s.nameNe)}</span><div>${[night, light, tone, tint].map((k) => `<i style="background:${k}"></i>`).join('')}</div>`, 'tile', `style="background:${base};color:${fg}" aria-pressed="${s === season(active())}"`); }).join('')}</div>`);
+  const tiles = SEASONS.slice(c * 12, c * 12 + 12).map(s => {
+    const [, , base, fg] = s.colors;
+    const cover = `<img src="assets/months/small/${s.slug}.webp" alt="" loading="lazy" style="object-position:${s.focus}% center">`;
+    return btn(`pick:${s.id}`, `${cover}<strong>${w(s.en, s.ne)}</strong><span>${w(s.name, s.nameNe)}</span>`,
+      'tile', `style="background:${base};color:${fg}" aria-pressed="${s === season(active())}"`);
+  });
+  popup(w('All months', 'सबै महिना'), `<div class="gallerybar">${switcher(c, 'gallery')}<b>${year(0, c)}</b></div><div class="tiles">${tiles.join('')}</div>`);
 }
 function map(f) {
   const all = Object.keys(DISTRICTS), lit = districts(f.on, all), name = (s) => (ne ? SPOTS[s] ?? s.split(', ').map((q) => SPOTS[q] ?? q).join(', ') : s);
