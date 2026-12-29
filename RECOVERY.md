@@ -296,13 +296,13 @@ lazy-loaded from `./sets/${name}.js`.
 
 ## What IS safe (already in PR #1)
 
-PR #1 "Patro website: Bloom design" — https://github.com/Aayush0966/patro/pull/1
+PR #1 "Patro website: Bloom design" — https://github.com/Aayush0966/sambat/pull/1
 (9 commits, `bloom` → `main`, 227 files, +6,019 −20). Its `js/` holds only
 `vendor/` (three.js + LICENSE), `app.js`, `dates.js`, `festivals.js`,
 `map.js`, `scenes.js`, `seasons.js`, `stories.js`, `story.js` — the calendar
 app and the older scroll-through 3D stories. **No `film.js`, no `props.js`,
 no `films/`, no `sets/`, no `assets/models/`, no `assets/textures/`** in the
-branch. The live site (https://patro-aayush-chettris-projects.vercel.app)
+branch. The live site (https://sambat.lowkeybuilds.dev)
 runs off the `bloom` branch and does not have the film work.
 
 ## Sources cited in the session
@@ -316,8 +316,8 @@ runs off the `bloom` branch and does not have the film work.
   `@gltf-transform/functions`, `meshoptimizer`, `sharp`, `esbuild`,
   `playwright`
 - Blender Python `bpy` 5.3.1 via `uv` (Python 3.13)
-- GitHub: https://github.com/Aayush0966/patro (branch `bloom`),
-  PR https://github.com/Aayush0966/patro/pull/1
+- GitHub: https://github.com/Aayush0966/sambat (branch `bloom`),
+  PR https://github.com/Aayush0966/sambat/pull/1
 - Session: (session link removed)
 
 ## Caveats
