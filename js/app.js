@@ -3,7 +3,7 @@ import { STORIES } from './stories.js';
 // The calendar: header, month title, calendar page, side page and pop-ups. Everything is drawn from the state just below.
 import { DAYS, FIRST, at, monthDays, monthLengths, tithi, today } from './dates.js';
 import { EARLIER, FESTIVALS, SPANS } from './festivals.js';
-import { SEASONS } from './seasons.js';
+import { SEASONS, monthImage } from './seasons.js';
 import { explain } from './explain.js';
 const page = document.body.dataset.page || 'calendar';
 import { DISTRICTS, SPOTS, at as place, districts } from './map.js';
@@ -131,7 +131,7 @@ async function showPrint(art, s) {
   image.alt = '';
   image.fetchPriority = 'high';
   image.style.objectPosition = s.id === 8 ? 'center top' : `${s.focus}% top`;
-  image.src = `assets/months/${s.slug === 'poush' ? 'summit' : s.slug}.webp`;
+  image.src = monthImage(s);
   try {
     await image.decode();
   } catch {
@@ -214,7 +214,7 @@ function render() {
     field.oninput=convert; convert();
   }
   if(page==='festivals'){ $('#search').value=new URLSearchParams(location.search).get('q')||''; $('#search').oninput=filter; filter(); }
-  $('#source').innerHTML = `${btn(`gallery:${+english}`, `${icon('grid')}${w('All months', 'सबै महिना')}`)}<span>${w('1 Jan 2026 – 13 Apr 2027', '१ जनवरी २०२६ – १३ अप्रिल २०२७')}</span><a target="_blank" rel="noopener" href="https://www.hamropatro.com/calendar/${m < 0 ? 2082 : 2083}/${(m + 12) % 12 + 1}">${w('Dates via Hamro Patro', 'स्रोत · हाम्रो पात्रो')}</a>`;
+  $('#source').innerHTML = `${btn(`gallery:${+english}`, `${icon('grid')}${w('All months', 'सबै महिना')}`)}<span>${w('1 Jan 2026 – 13 Apr 2034', '१ जनवरी २०२६ – १३ अप्रिल २०३४')}</span>`;
   $('#source').insertAdjacentHTML('beforeend',`<a href="credits.html">${w('Art credits','चित्र स्रोत')}</a>`);
   if (held) document.querySelector(`#bar [data-go="${held}"],#main [data-go="${held}"],#source [data-go="${held}"]`)?.focus({ preventScroll: true });
   try { localStorage.setItem('sambat-look', JSON.stringify({ ne, english })); } catch { /* no storage */ }

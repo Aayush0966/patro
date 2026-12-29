@@ -28,3 +28,7 @@ const list = [
   ['December', 'डिसेम्बर', 'Annapurna south face', 'अन्नपूर्णको दक्षिणी मोहडा', '121d34 ffccce 1c2b46 ecf4ff f5bfd2 30405c', 'december', 83],
 ];
 export const SEASONS = list.map(([en, ne, name, nameNe, colors, file, focus], id) => ({ id, en, ne, name, nameNe, file, focus, slug: en.toLowerCase(), colors: colors.split(' ').map((c) => `#${c}`) }));
+
+// The background picture for a season: its slug, except Poush, which shows
+// the Summit picture. The same file the calendar page loads in app.js.
+export const monthImage = (s) => `assets/months/${s.slug === 'poush' ? 'summit' : s.slug}.webp`;
